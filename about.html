@@ -77,6 +77,16 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .condrow select.j{font-family:var(--mono);font-size:10.5px;background:var(--ink);color:#e9f1f0;border-color:var(--ink);font-weight:600}
 .condrow .del{border:1px solid var(--line2);background:#fff;width:26px;height:28px;font-family:var(--mono);color:var(--warn)}
 .condrow .del:hover{background:var(--warn-soft)}
+.fchips{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.fchips .flabel{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fchip{height:24px;border:1px dashed var(--line2);background:#fff;padding:0 7px;font-family:var(--mono);font-size:10px;color:var(--ink2);white-space:nowrap}
+.fchip:hover{background:var(--accent-soft);border-color:var(--accent)}
+.fchip[disabled]{opacity:.4;cursor:default}
+.viewtoggle{display:inline-flex;align-items:center;gap:4px}
+.viewtoggle .vt-label{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.viewtoggle button{height:24px;border:1px solid var(--line2);background:#fff;padding:0 7px;font-family:var(--mono);font-size:10px;white-space:nowrap}
+.viewtoggle button.active{background:var(--ink);color:#eef5f4;border-color:var(--ink)}
+.tablescroll:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .btn{height:28px;border:1px solid var(--ink2);background:#fff;padding:0 10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .btn:hover{background:var(--accent-soft)}
 .btn.primary{background:var(--ink);color:#eef5f4;border-color:var(--ink)}
@@ -216,6 +226,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
   .mobmods button{flex:0 0 auto;border:1px solid var(--line2);background:#fff;font-family:var(--mono);font-size:10px;padding:4px 8px;white-space:nowrap}
   .mobmods button.active{background:var(--ink);color:#eef5f4;border-color:var(--ink)}
   .condrow{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  .fchips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
 }
 
 /* ── 圖表 P0（C0 共用基礎＋圖 1／4／6；規格 docs/design-web-charts-2026-12.md）── */
@@ -284,6 +295,110 @@ body.charts-mode .chartsview{display:block}
   .charts-toolbar{font-size:10px}
   .rec-wrap{max-height:180px}
   .charts-head h1{font-size:19px}
+}
+
+/* ── 圖 5 By Map 3D 地球（P1-1；設計 docs/design-web-globe3d-2026-12.md；兩立場共用引擎）── */
+body.globe-mode .desk-only{display:none!important}
+body.globe-mode .globeview{display:block}
+.globeview{display:none;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px 16px 26px;background:#f2efe7}
+#globeView.st-plate{--g-fg:#1b262e;--g-mut:#5d6b75;--g-line:#c9c2b3;--g-panel:#fbfaf5;--g-panel2:#f4f1e8;--g-acc:#0f7a6b;--g-accfg:#ffffff;--g-warn:#96570f;--g-btn:#fbfaf5;--g-btnh:#ebe6d8;--g-btnline:#a9a292;color:var(--g-fg)}
+#globeView.st-orbit{--g-fg:#e6f0f8;--g-mut:#8ea6ba;--g-line:rgba(120,165,205,.22);--g-panel:#0a141f;--g-panel2:#0d1c2b;--g-acc:#7fd6ff;--g-accfg:#03202e;--g-warn:#f0c06a;--g-btn:#10212f;--g-btnh:#17324a;--g-btnline:rgba(130,180,220,.34);background:#040911;color:var(--g-fg)}
+#globeView.st-plate{background:#f2efe7}
+#globeView .g3-head{border-bottom:1px solid var(--g-line);padding-bottom:8px;margin-bottom:8px}
+#globeView.st-plate .g3-head{border-bottom:3px double #1b262e}
+#globeView .g3-kicker{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--g-acc)}
+#globeView .g3-head h1{font-family:var(--disp);font-size:22px;margin:3px 0 5px;line-height:1.15;color:var(--g-fg)}
+#globeView.st-plate .g3-head h1{font-family:var(--serif)}
+#globeView .g3-redline{font-size:11.5px;line-height:1.55;color:var(--g-fg);background:var(--warn-soft);border-left:4px solid var(--g-warn);padding:5px 8px;text-wrap:pretty}
+#globeView.st-orbit .g3-redline{background:rgba(240,192,106,.12);color:#f2dfbd}
+#globeView .g3-redline b{color:var(--g-warn)}
+#globeView .g3-grid{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:0;align-items:start}
+#globeView .g3-stage{padding:2px 12px 6px 0;min-width:0}
+#globeView .g3-panel{border-left:1px solid var(--g-line);background:var(--g-panel);padding:4px 10px 12px;min-width:0;color:var(--g-fg)}
+#globeView .g3-bar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:6px}
+#globeView .g3-rd{display:flex;align-items:baseline;gap:7px}
+#globeView .g3-rdk{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--g-mut)}
+#globeView .g3-mono{font-family:var(--mono)}
+#g3-view{font-size:13px;color:var(--g-fg);letter-spacing:.02em}
+#globeView .g3-modes{display:inline-flex;border:1px solid var(--g-btnline)}
+#globeView .g3-modes button{border:0;border-right:1px solid var(--g-btnline);background:var(--g-btn);color:var(--g-fg);font:inherit;font-size:12px;padding:3px 11px;cursor:pointer}
+#globeView .g3-modes button:last-child{border-right:0}
+#globeView .g3-modes button.on{background:var(--g-acc);color:var(--g-accfg);font-weight:700}
+#globeView .g3-hint{font-family:var(--mono);font-size:10.5px;color:var(--g-mut)}
+#globeView .g3-stageright{margin-left:auto}
+#globeView .g3-cbox{position:relative;border:1px solid var(--g-line);line-height:0;overflow:hidden;background:var(--g-panel)}
+#globeView.st-plate .g3-cbox{border:1px solid #9aa6ad}
+#g3-canvas{display:block;width:100%;touch-action:none;cursor:grab;outline:none}
+#g3-canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--g-acc)}
+#globeView .g3-tip{position:absolute;z-index:5;pointer-events:none;background:var(--g-panel2);border:1px solid var(--g-btnline);padding:5px 8px;font-size:11px;line-height:1.45;max-width:270px;color:var(--g-fg);box-shadow:2px 2px 0 rgba(0,0,0,.22);text-align:left;white-space:normal}
+#globeView .g3-tip .g3-dim{color:var(--g-mut);font-size:10px}
+#globeView .g3-tipderived{color:var(--g-warn);font-family:var(--mono);font-size:10px;font-weight:700}
+#globeView .g3-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--g-mut);background:var(--g-panel)}
+#globeView .g3-statusbar{margin-top:5px;font-family:var(--mono);font-size:10px;color:var(--g-mut);display:flex;flex-wrap:wrap;gap:3px 12px;line-height:1.5}
+#globeView .g3-blk{border-top:1px solid var(--g-line);padding:7px 0 9px}
+#globeView .g3-blk:first-child{border-top:0}
+#globeView .g3-blk h2{margin:0 0 5px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--g-mut);font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+#globeView.st-plate .g3-blk h2{font-family:var(--mono);letter-spacing:.05em;color:#3d4a53}
+#globeView .g3-sn{font-weight:400;letter-spacing:0;text-transform:none;font-size:10px}
+#globeView .g3-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0;font-size:12px}
+#globeView .g3-row select{font:inherit;font-size:11.5px;background:var(--g-panel2);color:var(--g-fg);border:1px solid var(--g-btnline);padding:2px 4px;max-width:190px}
+#globeView .g3-btns{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+#globeView .g3-btns button,#globeView .g3-hashrow button{font-family:inherit;font-size:11.5px;padding:3px 8px;background:var(--g-btn);color:var(--g-fg);border:1px solid var(--g-btnline);cursor:pointer}
+#globeView .g3-btns button:hover,#globeView .g3-hashrow button:hover{background:var(--g-btnh)}
+#globeView .g3-btns button:disabled{opacity:.42;cursor:default}
+#globeView button:focus-visible{outline:2px solid var(--g-acc);outline-offset:1px}
+#globeView .g3-note{font-size:10.5px;color:var(--g-mut);margin-top:4px;line-height:1.5;overflow-wrap:anywhere}
+#globeView .g3-note code,#globeView .g3-prov code{overflow-wrap:anywhere;word-break:break-word;font-family:var(--mono);font-size:10px}
+#globeView .g3-lgrow{display:flex;align-items:center;gap:6px;padding:1.5px 0;font-size:11.5px}
+#globeView .g3-sw{width:11px;height:11px;flex:0 0 auto;border:1px solid rgba(0,0,0,.28)}
+#globeView.st-orbit .g3-sw{border-color:rgba(255,255,255,.32)}
+#globeView .g3-lgl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#globeView .g3-lgn{font-family:var(--mono);font-size:10.5px;color:var(--g-mut)}
+#globeView .g3-lgnote{font-size:10px;color:var(--g-mut);margin-top:4px;line-height:1.45}
+#globeView .g3-selinfo{font-size:12px}
+#globeView .g3-selt{width:100%;border-collapse:collapse;font-size:10.5px;font-family:var(--mono)}
+#globeView .g3-selt th{text-align:left;font-weight:700;color:var(--g-mut);border-bottom:1px solid var(--g-line);padding:2px 4px 2px 0;font-size:9.5px}
+#globeView .g3-selt td{padding:1.5px 4px 1.5px 0;border-bottom:1px dotted var(--g-line);white-space:nowrap}
+#globeView .g3-selt td.num{text-align:right;padding-right:6px}
+#globeView .g3-selwrapmax{max-height:210px;overflow:auto}
+#globeView .g3-fps{font-size:11.5px;margin-top:5px;color:var(--g-fg)}
+#globeView .g3-hashrow{display:flex;gap:6px;align-items:center}
+#globeView .g3-hashrow code{font-size:10px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 4px;background:var(--g-panel2);border:1px solid var(--g-line);font-family:var(--mono)}
+#globeView #g3-card{border:0;padding:0}
+#globeView .g3-cardhd{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid var(--g-btnline);border-bottom:0;padding:5px 7px;background:var(--g-panel2)}
+#globeView .g3-cid{font-size:12.5px;font-weight:700;word-break:break-all}
+#globeView .g3-cchips{display:flex;flex-wrap:wrap;gap:3px}
+#globeView .g3-chip{font-family:var(--mono);font-size:9.5px;border:1px solid var(--g-line);border-left-width:3px;padding:0 4px}
+#globeView .g3-chip.w{border-color:var(--g-warn);color:var(--g-warn);font-weight:700}
+#globeView .g3-x{padding:0 6px;font-size:11.5px;background:var(--g-btn);color:var(--g-fg);border:1px solid var(--g-btnline);cursor:pointer}
+#globeView .g3-cardbody{border:1px solid var(--g-line);background:#fbfcfb;padding:6px;color:#1b262e}
+#globeView.st-orbit .g3-cardbody{background:#0d1c2b;color:#e6f0f8}
+#globeView .g3-cardbody .chain-step{grid-template-columns:22px minmax(0,1fr) auto;padding:4px 6px}
+#globeView .g3-cardbody .chain-step .cn{font-size:11.5px;color:#1b262e}
+#globeView.st-orbit .g3-cardbody .chain-step{background:#10212f;border-color:rgba(120,165,205,.3)}
+#globeView.st-orbit .g3-cardbody .chain-step .cn{color:#e6f0f8}
+#globeView .g3-cardbody .chain-step .cv{font-size:9px}
+#globeView .g3-foot{border-top:1px solid var(--g-line);margin-top:10px;padding-top:8px;color:var(--g-mut)}
+#globeView .g3-caplab{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em}
+#globeView .g3-cap p{margin:3px 0 0;font-size:11.5px;line-height:1.6;color:var(--g-fg)}
+#globeView.st-plate .g3-cap p{font-family:var(--serif)}
+#globeView .g3-prov{margin-top:6px;font-size:10px;line-height:1.6;overflow-wrap:anywhere}
+#globeView .g3-empty{padding:16px;border:1px dashed var(--warn);background:var(--warn-soft);color:var(--warn);font-family:var(--mono);font-size:12px}
+@media (max-width:980px){
+  .globeview{padding:8px 8px 20px}
+  #globeView .g3-grid{grid-template-columns:1fr}
+  #globeView .g3-stage{padding:0 0 4px}
+  #globeView .g3-panel{border-left:0;border-top:1px solid var(--g-line);padding:6px 4px 10px}
+  #globeView .g3-head h1{font-size:18px}
+  #globeView .g3-hint{flex-basis:100%;display:block}
+  #globeView .g3-row select{max-width:46vw}
+  #globeView .g3-selwrapmax{max-height:170px}
+}
+@media (max-width:480px){
+  #globeView .g3-bar{gap:5px}
+  #globeView .g3-modes button{padding:3px 9px}
+  #globeView .g3-redline{font-size:10.5px}
+  #globeView .g3-head h1{font-size:16.5px}
 }
 
 html,body{height:auto!important;overflow:auto!important}
