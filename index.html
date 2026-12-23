@@ -1,0 +1,3118 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' file:; img-src data: blob:">
+<meta name="generator" content="polar-m 公開預覽版 (pm-web-renderer --site --public)">
+<title>polar-m · 公開預覽版（public preview）— 六模組 · 全域搜尋 · 跨模組鏈</title>
+<style>
+:root{
+  --ink:#0b1b24;--ink2:#1b3440;--paper:#eef1f1;--card:#fdfdfc;--line:#d6dfdf;--line2:#bdcbcc;
+  --muted:#5c7078;--null:#85959b;--accent:#0f7a6b;--accent-soft:#dcefea;--warn:#96570f;--warn-soft:#f6ead7;
+  --mono:"Cascadia Mono","Consolas","SFMono-Regular","Menlo",monospace;
+  --sans:"Segoe UI","Noto Sans TC","Microsoft JhengHei UI","PingFang TC",sans-serif;
+  --disp:"Bahnschrift","DIN Alternate","Segoe UI Semibold",var(--sans);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13.5px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{max-width:1600px;margin:16px auto;background:var(--card);border:1px solid var(--line2);box-shadow:10px 10px 0 rgba(11,27,36,.07);display:flex;flex-direction:column;height:calc(100vh - 32px);min-height:560px;overflow:hidden}
+/* top band */
+.top{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:20px;background:var(--ink);color:#e9f1f0;padding:14px 22px 13px;flex:0 0 auto}
+.core-rail{background:repeating-linear-gradient(to bottom,var(--accent) 0 2px,rgba(15,122,107,.18) 2px 9px);border-left:1px solid rgba(255,255,255,.14)}
+.mobmods{display:none}
+.brand-line{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand{font-family:var(--disp);font-weight:700;font-size:27px;letter-spacing:.02em;color:#f4f9f8;line-height:1}
+.brand-sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#7fb5ab}
+.tagline{margin:5px 0 0;font-size:12px;color:#a9c2c7;max-width:78ch;text-wrap:pretty}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start;max-width:430px}
+.chip{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;border:1px solid rgba(233,241,240,.28);padding:3px 7px;color:#d5e3e2;white-space:nowrap}
+.chip.warn{background:var(--warn);border-color:var(--warn);color:#fff8ec;font-weight:600}
+.chip.teal{border-color:#2f9a8a;color:#a9e2d8}
+/* layout */
+.layout{display:grid;grid-template-columns:246px minmax(0,1fr);flex:1 1 auto;min-height:0}
+aside.modules{border-right:1px solid var(--line2);background:#f5f8f7;overflow:auto;padding:14px 0 10px;display:flex;flex-direction:column}
+.aside-h{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);padding:0 16px 8px}
+.mod{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 8px;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;border-bottom:1px solid var(--line);padding:9px 14px 9px 13px}
+.mod:hover{background:#eaf0ef}
+.mod:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.mod.active{border-left-color:var(--accent);background:var(--accent-soft)}
+.mod .oc{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.06em;padding-top:2px}
+.mod .mt{font-family:var(--disp);font-size:14.5px;font-weight:600;line-height:1.2}
+.mod .ms{grid-column:2;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.mod .ms b{color:var(--ink2);font-weight:600}
+.aside-foot{margin-top:auto;padding:10px 16px 6px;border-top:1px solid var(--line);font-family:var(--mono);font-size:9.5px;color:var(--muted);line-height:1.7;overflow-wrap:anywhere}
+.aside-foot b{color:var(--ink2)}
+/* main */
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.workbar{padding:10px 18px 0;border-bottom:1px solid var(--line);background:#fbfcfb;flex:0 0 auto}
+.gsearch-wrap{position:relative;display:flex;gap:8px;align-items:center}
+.gsearch{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;border:1px solid var(--line2);background:#fff;padding:0 10px;height:34px}
+.gsearch:focus-within{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.gsearch label{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.gsearch input{border:0;outline:0;background:transparent;width:100%;font-size:13px;font-family:var(--mono)}
+.gsearch .hint{font-family:var(--mono);font-size:9.5px;color:var(--null);white-space:nowrap}
+.gresults{position:absolute;top:38px;left:0;right:0;z-index:60;background:var(--card);border:1px solid var(--ink2);box-shadow:8px 8px 0 rgba(11,27,36,.12);max-height:60vh;overflow:auto;display:none}
+.gresults.open{display:block}
+.gres-group{border-bottom:1px solid var(--line);padding:8px 12px}
+.gres-group h4{margin:0 0 4px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:10px}
+.gres-hit{display:block;width:100%;text-align:left;background:none;border:0;padding:3px 4px;font-family:var(--mono);font-size:11.5px;border-left:2px solid transparent;overflow-wrap:anywhere}
+.gres-hit:hover,.gres-hit:focus-visible{background:var(--accent-soft);border-left-color:var(--accent)}
+.gres-hit em{font-style:normal;background:#f3e2c2;color:var(--warn);padding:0 1px}
+.gres-none{padding:10px 12px;color:var(--muted);font-size:12px}
+/* query builder */
+.qbar{display:grid;gap:6px;padding:9px 0 4px}
+.qhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qhead .qlabel{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.kwchip{font-family:var(--mono);font-size:10.5px;background:var(--accent-soft);border:1px solid #9fcfc6;color:var(--ink2);padding:2px 6px}
+.kwchip button{border:0;background:none;padding:0 0 0 4px;color:var(--warn);font-weight:700}
+.condrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.condrow select,.condrow input{height:28px;border:1px solid var(--line2);background:#fff;padding:0 6px;font-size:12px;border-radius:0}
+.condrow select.f{font-family:var(--mono);font-size:11px;max-width:230px}
+.condrow select.op{font-family:var(--mono);font-size:11px}
+.condrow input.v{font-family:var(--mono);font-size:11.5px;min-width:150px;flex:0 1 220px}
+.condrow select.j{font-family:var(--mono);font-size:10.5px;background:var(--ink);color:#e9f1f0;border-color:var(--ink);font-weight:600}
+.condrow .del{border:1px solid var(--line2);background:#fff;width:26px;height:28px;font-family:var(--mono);color:var(--warn)}
+.condrow .del:hover{background:var(--warn-soft)}
+.btn{height:28px;border:1px solid var(--ink2);background:#fff;padding:0 10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.btn:hover{background:var(--accent-soft)}
+.btn.primary{background:var(--ink);color:#eef5f4;border-color:var(--ink)}
+.btn.primary:hover{background:var(--ink2)}
+.btn.warn{border-color:var(--warn);color:var(--warn)}
+.btn.warn:hover{background:var(--warn-soft)}
+.btn[disabled]{opacity:.45;cursor:default}
+.statusbar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:8px 0 9px;border-top:1px solid var(--line);margin-top:8px}
+.stat{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.stat b{color:var(--ink);font-weight:700}
+.stat .ms{color:var(--accent)}
+.spacer{flex:1}
+/* module header */
+.mhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:11px 18px 8px;flex:0 0 auto;flex-wrap:wrap}
+.mhead h1{font-family:var(--disp);font-size:22px;margin:0;line-height:1.1;letter-spacing:.01em;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mhead h1 .rk{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);border:1px solid #9fcfc6;background:var(--accent-soft);padding:2px 5px}
+.mhead .desc{margin:3px 0 0;font-size:11.5px;color:var(--muted);max-width:95ch;text-wrap:pretty}
+.mhead .prov{font-family:var(--mono);font-size:9.5px;color:var(--muted);text-align:right;line-height:1.6;white-space:nowrap}
+.mhead .prov b{color:var(--ink2)}
+/* kind panels (render_kind dispatch: cluster / cycle) */
+.kindpanel{flex:0 0 auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#f8fbfa;padding:8px 18px 10px;display:grid;gap:8px}
+.kp-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.kp-head b{color:var(--ink2);letter-spacing:.06em}
+.kp-head .kp-note{color:var(--warn);letter-spacing:.02em;text-transform:none;font-size:10.5px}
+.kp-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px}
+.kp-panel{border:1px solid var(--line);background:#fff;padding:6px 8px 7px;min-width:0}
+.kp-panel h4{margin:0 0 5px;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.kp-panel canvas{display:block;width:100%;height:210px;background:#fff;cursor:crosshair}
+.kp-panel svg{display:block;width:100%;height:auto}
+.kp-foot{font-family:var(--mono);font-size:9.5px;color:var(--muted);line-height:1.6}
+.kp-foot b{color:var(--warn)}
+.kp-empty{padding:14px 10px;color:var(--muted);font-size:11.5px}
+.tiles{display:flex;gap:8px;flex-wrap:wrap}
+.tile{border:1px solid var(--line2);background:#fff;padding:7px 10px;min-width:150px;text-align:left}
+.tile:hover{background:var(--accent-soft)}
+.tile.active{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent);background:var(--accent-soft)}
+.tile .t-k{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tile .t-v{font-family:var(--disp);font-size:19px;font-weight:700;line-height:1.15}
+.tile .t-s{font-family:var(--mono);font-size:9.5px;color:var(--muted);line-height:1.5}
+.tile.off{border-style:dashed;background:#f8f6f1}
+.tile.off .t-v{font-size:12px;color:var(--warn);font-family:var(--mono)}
+/* table */
+.tablescroll{flex:1 1 auto;overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card);position:relative;min-height:120px}
+.tinner{position:relative}
+.thead{position:sticky;top:0;z-index:5;display:flex;background:#f1f5f4;border-bottom:1px solid var(--line2)}
+.th{flex:0 0 auto;padding:5px 8px 6px;border-right:1px solid var(--line);cursor:pointer;user-select:none;overflow:hidden}
+.th:hover{background:#e6efed}
+.th .tl{display:flex;align-items:baseline;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;font-weight:600}
+.th .caret{font-family:var(--mono);font-size:9px;color:var(--accent)}
+.th .cov{display:flex;align-items:center;gap:5px;margin-top:2px;font-family:var(--mono);font-size:9.5px;color:#4d6269;white-space:nowrap}
+.th .bar{flex:1;height:3px;background:#dde6e5;position:relative;min-width:24px}
+.th .bar i{display:block;height:3px;background:var(--accent);min-width:3px}
+.th.cov-zero .cov{color:var(--warn)}
+.th.cov-zero .bar i{background:var(--warn)}
+.th .cov.miss{color:var(--warn)}
+.tb{position:relative}
+.tr{position:absolute;left:0;right:0;display:flex;height:30px;border-bottom:1px solid #e7eeee;background:var(--card)}
+.tr.alt{background:#f7faf9}
+.tr.alt:hover{background:#f0f7f5}
+.tr:hover{background:#f0f7f5}
+.tr.sel{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.td{flex:0 0 auto;padding:5px 8px;border-right:1px solid #edf2f1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;font-family:var(--mono)}
+.td:first-child{position:sticky;left:0;z-index:2;background:var(--card);border-right:1px solid var(--line2)}
+.tr.alt .td:first-child{background:#f7faf9}
+.tr:hover .td:first-child{background:#f0f7f5}
+.tr.sel .td:first-child{background:var(--accent-soft)}
+.th:first-child{position:sticky;left:0;z-index:7;background:#f1f5f4}
+.td.num{text-align:right;font-variant-numeric:tabular-nums}
+.td.null{color:var(--null)}
+.td.null .nt{display:inline-block;padding:0 3px;background:#edf1f1;color:var(--null);font-size:9.5px;letter-spacing:.04em}
+.td.miss{color:#8a5a1e}
+.td.miss .nt{background:#fbf3e4;border:1px dashed #e0c79c;color:#8a5a1e}
+.empty{padding:34px 22px;text-align:center;color:var(--muted)}
+.empty b{display:block;font-family:var(--disp);font-size:18px;color:var(--ink);margin-bottom:4px}
+/* footer */
+.foot{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;padding:7px 18px;font-family:var(--mono);font-size:9.5px;color:#4d6269;background:#f5f8f7;flex:0 0 auto}
+.foot b{color:var(--ink2)}
+.hashbox{display:flex;align-items:center;gap:6px;min-width:0}
+.hashbox code{font-family:var(--mono);font-size:9.5px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52ch}
+/* drawer */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(468px,100vw);background:var(--card);border-left:1px solid var(--ink2);box-shadow:-12px 0 0 rgba(11,27,36,.08);z-index:80;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .16s ease-out}
+.drawer.open{transform:none}
+.dh{background:var(--ink);color:#e9f1f0;padding:14px 16px 12px;display:grid;gap:5px;flex:0 0 auto}
+.dh .dk{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#7fb5ab;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dh h2{margin:0;font-family:var(--disp);font-size:21px;line-height:1.15;word-break:break-all;color:#f4f9f8}
+.dh .dchips{display:flex;gap:5px;flex-wrap:wrap}
+.dh .dchip{font-family:var(--mono);font-size:9px;letter-spacing:.06em;border:1px solid rgba(233,241,240,.3);padding:2px 5px;color:#cfe1df;text-transform:uppercase}
+.dh .dchip.w{background:var(--warn);border-color:var(--warn);color:#fff8ec}
+.dclose{background:none;border:1px solid rgba(233,241,240,.4);color:#e9f1f0;height:24px;padding:0 8px;font-family:var(--mono);font-size:10px}
+.dbody{overflow:auto;padding:12px 16px 20px;display:grid;gap:13px;align-content:start}
+.dsec{border:1px solid var(--line);background:#fbfcfb}
+.dsec h3{margin:0;padding:6px 9px;background:#eef4f3;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;line-height:1.5}
+.dgrid{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0}
+.dgrid dt{margin:0;padding:5px 9px;border-bottom:1px solid #e9efee;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.dgrid dd{margin:0;padding:5px 9px;border-bottom:1px solid #e9efee;font-family:var(--mono);font-size:11px;word-break:break-all}
+.dgrid dd.num{text-align:right;font-variant-numeric:tabular-nums}
+.dgrid dd.null{color:var(--null)}
+.dgrid dd.miss{color:#8a5a1e}
+.dgrid dt.cov{border-left:3px solid var(--accent-soft)}
+.dgrid dt.missdt{border-left:3px solid var(--warn-soft)}
+.chain{display:grid;gap:6px;padding:8px 9px}
+.chain-step{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);background:#fff;padding:6px 8px}
+.chain-step .no{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.08em}
+.chain-step .cn{font-family:var(--disp);font-size:13px;font-weight:600;line-height:1.2}
+.chain-step .cv{font-family:var(--mono);font-size:9.5px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.chain-step button{height:24px;border:1px solid var(--accent);color:var(--accent);background:#f3faf8;font-family:var(--mono);font-size:9.5px;padding:0 7px;font-weight:600}
+.chain-step button[disabled]{border-color:var(--line2);color:var(--null);background:#f4f6f6;font-weight:400}
+.chain-step button:hover{background:var(--accent-soft)}
+.chain-step.off{opacity:.78;border-style:dashed;background:#f8f6f1}
+.chain-step.off .cv{color:var(--warn)}
+.prov-note{font-size:11px;color:var(--muted);padding:7px 9px;line-height:1.55;text-wrap:pretty}
+.prov-note code{font-family:var(--mono);font-size:10px;color:var(--ink2);overflow-wrap:anywhere;word-break:break-all}
+.prov-note b{color:var(--ink2)}
+.blanklist{font-family:var(--mono);font-size:10px;color:#6f430c;line-height:1.7;padding:7px 9px;overflow-wrap:anywhere}
+.blanklist span{display:inline-block;background:var(--warn-soft);border:1px dashed #dfc39a;padding:0 4px;margin:0 4px 3px 0}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#eef5f4;padding:7px 14px;font-family:var(--mono);font-size:11px;z-index:120;opacity:0;pointer-events:none;transition:all .18s}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.fatal{padding:24px;color:var(--warn);font-family:var(--mono);white-space:pre-wrap}
+@media (max-width: 920px){
+  html,body{height:auto;overflow:auto}
+  .app{margin:0;height:auto;min-height:100vh;border-left:0;border-right:0;box-shadow:none;overflow:visible}
+  .top{grid-template-columns:8px minmax(0,1fr);padding:11px 14px}
+  .top .chips{display:none}
+  .layout{grid-template-columns:minmax(0,1fr);display:block}
+  aside.modules{display:none}
+  main{display:block}
+  .workbar{padding:9px 12px 0}
+  .mhead{padding:9px 12px 6px}
+  .gsearch .hint{display:none}
+  .kindpanel{padding:8px 12px 10px}
+  .kp-grid{grid-template-columns:minmax(0,1fr)}
+  .tablescroll{height:58vh}
+  .drawer{width:100vw}
+  .foot{padding:7px 12px}
+  .hashbox code{max-width:24ch}
+  .mobmods{display:flex;gap:5px;overflow-x:auto;padding:7px 0 1px;-webkit-overflow-scrolling:touch}
+  .mobmods button{flex:0 0 auto;border:1px solid var(--line2);background:#fff;font-family:var(--mono);font-size:10px;padding:4px 8px;white-space:nowrap}
+  .mobmods button.active{background:var(--ink);color:#eef5f4;border-color:var(--ink)}
+  .condrow{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+}
+
+/* ── 圖表 P0（C0 共用基礎＋圖 1／4／6；規格 docs/design-web-charts-2026-12.md）── */
+body.charts-mode .desk-only{display:none!important}
+body.charts-mode .chartsview{display:block}
+.chartsview{display:none;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:14px 18px 28px;background:#fbfcfb}
+.charts-empty{padding:20px;border:1px dashed var(--warn);background:var(--warn-soft);color:var(--warn);font-family:var(--mono);font-size:12px}
+.charts-head{border-bottom:1px solid var(--line2);padding-bottom:10px;margin-bottom:10px}
+.charts-head .kicker{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.charts-head h1{font-family:var(--disp);font-size:22px;margin:3px 0 4px;line-height:1.15}
+.charts-redline{margin:0 0 8px;font-size:12px;color:var(--ink2);background:var(--warn-soft);border-left:4px solid var(--warn);padding:6px 9px;text-wrap:pretty}
+.charts-redline b{color:var(--warn)}
+.tok-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 12px}
+.tok{border:1px solid var(--line);background:#fff;padding:5px 8px;font-size:10.5px;line-height:1.5}
+.tok-k{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.tok-note{color:var(--muted)}
+.swatches{display:inline-flex;gap:2px;margin-right:6px;vertical-align:middle}
+.swatches i{display:inline-block;width:11px;height:11px;border:1px solid rgba(11,27,36,.25)}
+.charts-toolbar{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:10px;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.charts-toolbar b{color:var(--ink2)}
+.ctl-grp{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap}
+.charts-toolbar .btn{padding:0 8px;height:26px;font-size:10px}
+.charts-toolbar .btn.primary{background:var(--ink);color:#eef5f4;border-color:var(--ink)}
+.chart-card{border:1px solid var(--line2);background:var(--card);box-shadow:6px 6px 0 rgba(11,27,36,.05);margin:0 0 16px;padding:10px 12px 12px}
+.cc-head{display:flex;align-items:baseline;gap:8px 10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:6px}
+.cc-num{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.cc-badge{font-family:var(--mono);font-size:9px;padding:1px 5px;border:1px solid var(--accent);color:var(--accent);background:var(--accent-soft)}
+.cc-head h2{font-family:var(--disp);font-size:17px;margin:0;line-height:1.15}
+.cc-sub{font-family:var(--mono);font-size:9.5px;color:var(--muted)}
+.cc-ctl{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.cc-ctl select{height:26px;border:1px solid var(--line2);background:#fff;font-family:var(--mono);font-size:10.5px;padding:0 4px}
+.cc-btns{display:inline-flex;gap:4px;flex-wrap:wrap}
+.cc-btns .btn{height:26px;padding:0 7px;font-size:9.5px}
+.cc-meta{font-family:var(--mono);font-size:10px;color:var(--muted);padding:5px 0 3px;line-height:1.55}
+.chart-host{overflow-x:auto;background:#fff;border:1px solid var(--line);padding:4px}
+.chart-host svg{display:block;width:100%;height:auto;max-width:100%}
+.chart-caption{font-size:11.5px;line-height:1.6;color:var(--ink2);background:#f7faf9;border-left:3px solid var(--accent);padding:6px 9px;margin:6px 0 4px;text-wrap:pretty;overflow-wrap:anywhere}
+.chart-records{border:1px solid var(--line);background:#fff;margin-top:6px}
+.rec-head{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;padding:5px 8px;background:#eef4f3;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:10px;color:var(--muted)}
+.rec-head b{color:var(--ink2)}
+.rec-filter{color:var(--ink2)}
+.rec-count{margin-left:auto}
+.rec-head .btn{height:22px;font-size:9px;padding:0 6px;text-decoration:none;display:inline-flex;align-items:center}
+.rec-empty{padding:8px;font-size:11px;color:var(--muted)}
+.rec-wrap{max-height:230px;overflow:auto}
+.rec-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:10px}
+.rec-table th,.rec-table td{padding:2px 6px;border-bottom:1px solid #edf1f1;text-align:left;white-space:nowrap}
+.rec-table th{position:sticky;top:0;background:#f5f8f7;color:var(--muted);font-weight:600;letter-spacing:.03em;z-index:1}
+.rec-table td .null{color:var(--null)}
+.rec-table td{font-variant-numeric:tabular-nums}
+.charts-foot{margin-top:6px;border-top:1px solid var(--line2);padding-top:8px;font-family:var(--mono);font-size:9.5px;color:var(--muted);line-height:1.7;overflow-wrap:anywhere}
+.charts-foot b{color:var(--ink2)}
+.chart-tip{position:fixed;z-index:200;max-width:330px;background:var(--card);border:1px solid var(--ink2);box-shadow:6px 6px 0 rgba(11,27,36,.14);padding:6px 8px;font-family:var(--sans);font-size:11px;line-height:1.5;pointer-events:none;display:none}
+.chart-tip .tt{font-weight:700;font-family:var(--disp);font-size:12.5px;margin-bottom:2px;color:var(--ink)}
+.chart-tip .tr{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #edf1f1;padding-top:1px;margin-top:1px}
+.chart-tip .tr span{color:var(--muted);font-family:var(--mono);font-size:9.5px}
+.chart-tip .tr b{font-family:var(--mono);font-size:10.5px;text-align:right;font-variant-numeric:tabular-nums}
+.chart-tip .tf{margin-top:3px;color:var(--muted);font-family:var(--mono);font-size:9px;line-height:1.45}
+.charts-entry{border-top:1px solid var(--line2);background:#f3faf8}
+.charts-entry .oc{color:var(--warn)}
+.charts-entry.active{border-left-color:var(--accent);background:var(--accent-soft)}
+@media (max-width: 920px){
+  .chartsview{padding:10px 10px 22px;overflow:visible}
+  .chart-card{padding:8px 8px 10px;box-shadow:none}
+  .cc-ctl{margin-left:0}
+  .charts-toolbar{font-size:10px}
+  .rec-wrap{max-height:180px}
+  .charts-head h1{font-size:19px}
+}
+
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="core-rail" aria-hidden="true"></div>
+    <div>
+      <div class="brand-line">
+        <span class="brand">polar-m · 整合站</span>
+        <span class="brand-sub">Offline Integrated Site / Public Preview — 查詢台骨架 ＋ 標本卡語彙</span>
+      </div>
+      <p class="tagline">一個入口、一份查詢、六個模組。全域搜尋跨六模組；五段鏈 sample → MAG → cluster → cycle → enzyme/BGC（缺段明示、不補 0）；排序／篩選／選取寫進 URL 可回放；點列開「列詳情」抽屜。</p>
+    </div>
+    <div class="chips">
+      <span class="chip teal">離線 · file:// · 零外部資源</span>
+      <span class="chip">真資料 shard · L1 4,796 列（public 子集）</span>
+      <span class="chip">圖表 P0 · 圖 1／4／6</span>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="modules" id="moduleRail" aria-label="六模組導覽"></aside>
+    <main>
+      <div class="workbar desk-only">
+        <div class="mobmods" id="mobMods" aria-label="模組切換"></div>
+        <div class="gsearch-wrap">
+          <div class="gsearch">
+            <label for="gsearch">全域搜尋</label>
+            <input id="gsearch" type="search" autocomplete="off" spellcheck="false" placeholder="全域搜尋六模組：GCA_001028855.1、arctic、M00001…">
+            <span class="hint">Ctrl+K</span>
+          </div>
+          <div class="gresults" id="gresults" role="listbox" aria-label="全域搜尋結果"></div>
+        </div>
+        <div class="qbar">
+          <div class="qhead">
+            <span class="qlabel">本模組條件（AND／OR 左至右）</span>
+            <span id="kwchip"></span>
+            <button class="btn" id="addCond" type="button">+ 加條件</button>
+            <button class="btn warn" id="resetAll" type="button">重設</button>
+          </div>
+          <div id="conds" style="display:grid;gap:5px"></div>
+        </div>
+        <div class="statusbar">
+          <span class="stat" id="statCount">—</span>
+          <span class="stat" id="statTime">—</span>
+          <span class="stat" id="statSort">—</span>
+          <span class="stat" id="statKind"></span>
+          <span class="stat" id="hiddenNote"></span>
+          <span class="spacer"></span>
+          <button class="btn" id="btnCols" type="button">顯示 0% 覆蓋欄</button>
+          <button class="btn" id="btnCopy" type="button">複製本頁 URL</button>
+        </div>
+      </div>
+      <div class="mhead desk-only">
+        <div>
+          <h1 id="mTitle">—</h1>
+          <p class="desc" id="mDesc"></p>
+        </div>
+        <div class="prov" id="mProv"></div>
+      </div>
+      <section class="kindpanel desk-only" id="kindPanel" hidden></section>
+      <div class="tablescroll desk-only" id="tableScroll" tabindex="0">
+        <div class="tinner" id="tableInner">
+          <div class="thead" id="thead"></div>
+          <div class="tb" id="tbody"></div>
+        </div>
+      </div>
+      <section class="chartsview" id="chartsView" aria-label="圖表 P0 核心圖表"></section>
+      <div class="foot desk-only">
+        <span><b>資料</b> <span id="dataFoot">—</span></span>
+        <span class="hashbox"><b>URL</b><code id="hashView">—</code></span>
+        <span><b>零外部資源</b>（CSP default-src 'none'；分片以 data/*.js script 標籤載入）</span>
+      </div>
+    </main>
+  </div>
+</div>
+
+<aside class="drawer" id="drawer" aria-label="列詳情" aria-hidden="true">
+  <div class="dh">
+    <div class="dk"><span id="drawerKicker">ROW DETAIL</span><button class="dclose" id="drawerClose" type="button">關閉 ✕</button></div>
+    <h2 id="drawerTitle">—</h2>
+    <div class="dchips" id="drawerChips"></div>
+  </div>
+  <div class="dbody" id="drawerBody"></div>
+</aside>
+<div class="toast" id="toast"></div>
+<script src="data/manifest.js"></script>
+<script src="data/sample_search.js"></script>
+<script src="data/genome_overview.js"></script>
+<script src="data/genome_cluster.js"></script>
+<script src="data/cycles.js"></script>
+<script src="data/metatranscriptome.js"></script>
+<script src="data/user_tutorial.js"></script>
+<script src="data/cycles_catalog.js"></script>
+<script src="data/enzyme.js"></script>
+<script src="data/bgc.js"></script>
+<script src="data/links.js"></script>
+<script src="data/charts.js"></script>
+<script>
+/* polar-m 整合站 P0 — core logic（純函式，無 DOM；瀏覽器與 node 測試共用）
+ * 契約：ADR-0059 附錄 B（#/desk?v=1&m=&q=&c=&j=&sort=&dir=&sel=）
+ * 用法：瀏覽器 window.PMCore；node require('./site_core.js')
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
+  if (root) { root.PMCore = api; }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+  function isNullish(v) { return v === null || v === undefined || v === ''; }
+  function fmtNum(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return String(v);
+    return n.toLocaleString('en-US', { maximumFractionDigits: 6 });
+  }
+  function covText(n, total) {
+    if (!total) return '—';
+    if (!n) return '0%';
+    var p = 100 * n / total;
+    if (p < 0.1) return '<0.1%';
+    if (p >= 99.95) return '100%';
+    return p.toFixed(1) + '%';
+  }
+  function now() {
+    return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  }
+  function encSeg(v) {
+    return encodeURIComponent(String(v)).replace(/~/g, '%7E').replace(/;/g, '%3B').replace(/,/g, '%2C');
+  }
+  function decSeg(v) {
+    try { return decodeURIComponent(v); } catch (e) { return String(v); }
+  }
+
+  /* ---------- URL state（ADR-0059 附錄 B.2；view=desk） ---------- */
+  var OPS = ['contains', 'eq', 'neq', 'gte', 'lte', 'has', 'null'];
+  var DEFAULT_MOD = 'sample_search';
+
+  function effectiveConds(S) {
+    var out = [];
+    var conds = S.conds || [];
+    for (var i = 0; i < conds.length; i++) {
+      var c = conds[i];
+      if (!c || !c.field) continue;
+      if (c.op === 'contains' && (c.val === '' || c.val === undefined || c.val === null)) continue;
+      out.push({ field: c.field, op: c.op || 'contains', val: c.val === undefined || c.val === null ? '' : String(c.val), join: i === 0 ? '' : ((S.joins && S.joins[i]) || 'AND') });
+    }
+    return out;
+  }
+
+  function serializeState(S) {
+    var parts = ['v=1'];
+    parts.push('m=' + encSeg(S.mod || DEFAULT_MOD));
+    if (S.kw) parts.push('q=' + encSeg(S.kw));
+    var act = effectiveConds(S);
+    if (act.length) {
+      parts.push('c=' + act.map(function (c) { return [encSeg(c.field), encSeg(c.op), encSeg(c.val)].join('~'); }).join(';'));
+      if (act.length > 1) parts.push('j=' + act.map(function (c, i) { return i === 0 ? '' : encSeg(c.join || 'AND'); }).join(','));
+    }
+    if (S.sort && S.sort.key) {
+      parts.push('sort=' + encSeg(S.sort.key));
+      parts.push('dir=' + (S.sort.dir === 'desc' ? 'desc' : 'asc'));
+    }
+    if (!isNullish(S.sel)) parts.push('sel=' + encSeg(S.sel));
+    if (S.hideZero === false) parts.push('z=0');
+    return '#/desk?' + parts.join('&');
+  }
+
+  /** 解析 hash；未知 view／非 desk → null（回入口）；未知鍵忽略；預設值保留為 undefined 由呼叫端補 */
+  function parseState(raw, mods) {
+    if (!raw || typeof raw !== 'string') return null;
+    raw = raw.replace(/^#/, '');
+    if (raw.indexOf('/') !== 0) return null;
+    var body = raw.slice(1);
+    var qi = body.indexOf('?');
+    var view = decSeg(qi >= 0 ? body.slice(0, qi) : body);
+    if (view !== 'desk') return null;
+    var st = { mod: null, kw: '', conds: null, joins: [], sort: null, sel: null, hideZero: true };
+    if (qi < 0) return st;
+    var qs = body.slice(qi + 1).split('&');
+    for (var i = 0; i < qs.length; i++) {
+      var kv = qs[i];
+      if (!kv) continue;
+      var ei = kv.indexOf('=');
+      var k = decSeg(ei < 0 ? kv : kv.slice(0, ei));
+      var rawV = ei < 0 ? '' : kv.slice(ei + 1);
+      var v = decSeg(rawV);
+      if (k === 'v') continue;
+      if (k === 'm') { if (mods && mods[v]) st.mod = v; }
+      else if (k === 'q') st.kw = v;
+      else if (k === 'c') {
+        // encSeg 已保護 ~ ; ,（%7E %3B %2C）→ 先按原始字串切，再逐段解碼
+        st.conds = rawV.split(';').filter(function (s) { return s !== ''; }).map(function (seg) {
+          var p = seg.split('~');
+          var op = p.length > 1 && p[1] ? decSeg(p[1]) : 'contains';
+          return { field: decSeg(p[0] || ''), op: OPS.indexOf(op) >= 0 ? op : 'contains', val: p.length > 2 ? decSeg(p[2]) : '' };
+        }).filter(function (c) { return c.field; });
+      }
+      else if (k === 'j') st.joins = rawV.split(',').map(function (x) { return decSeg(x) === 'OR' ? 'OR' : 'AND'; });
+      else if (k === 'sort') st.sort = { key: v, dir: 'asc' };
+      else if (k === 'dir') { if (!st.sort) st.sort = { key: null, dir: 'asc' }; st.sort.dir = v === 'desc' ? 'desc' : 'asc'; }
+      else if (k === 'sel') st.sel = v;
+      else if (k === 'z') st.hideZero = v !== '0';
+    }
+    if (st.sort && !st.sort.key) st.sort = null;
+    return st;
+  }
+
+  /* ---------- filter / sort ---------- */
+  function testCond(sv, op, val, isNum) {
+    val = val === undefined || val === null ? '' : String(val);
+    switch (op) {
+      case 'contains': return val === '' ? true : (sv !== '' && sv.toLowerCase().indexOf(val.toLowerCase()) >= 0);
+      case 'eq':
+        if (sv === '') return false;
+        if (isNum && isFinite(Number(val)) && val !== '') return Number(sv) === Number(val);
+        return sv.toLowerCase() === val.toLowerCase();
+      case 'neq': return sv.toLowerCase() !== val.toLowerCase();
+      case 'gte': return sv !== '' && isFinite(Number(sv)) && isFinite(Number(val)) && Number(sv) >= Number(val);
+      case 'lte': return sv !== '' && isFinite(Number(sv)) && isFinite(Number(val)) && Number(sv) <= Number(val);
+      case 'has': return sv !== '';
+      case 'null': return sv === '';
+      default: return true;
+    }
+  }
+  function cellStr(v) { return isNullish(v) ? '' : String(v); }
+
+  /**
+   * d = {cols:[{k,num}], rows:[[...]]}
+   * active = [{ci, op, val, join}]
+   * 回傳 {indices, ms}
+   */
+  function filterIndices(d, kw, searchCols, active) {
+    var t0 = now();
+    var rows = d.rows, n = rows.length;
+    var kwl = (kw || '').trim().toLowerCase();
+    var act = active || [];
+    var sc = searchCols || [];
+    var out = [];
+    for (var r = 0; r < n; r++) {
+      var row = rows[r];
+      if (kwl) {
+        var hit = false;
+        for (var s = 0; s < sc.length; s++) {
+          var cv = row[sc[s]];
+          if (!isNullish(cv) && String(cv).toLowerCase().indexOf(kwl) >= 0) { hit = true; break; }
+        }
+        if (!hit) continue;
+      }
+      var ok = true;
+      for (var k = 0; k < act.length; k++) {
+        var a = act[k];
+        var isNum = !!(d.cols[a.ci] && d.cols[a.ci].num);
+        var tv = testCond(cellStr(row[a.ci]), a.op, a.val, isNum);
+        if (k === 0) ok = tv; else if (a.join === 'OR') ok = ok || tv; else ok = ok && tv;
+      }
+      if (ok) out.push(r);
+    }
+    return { indices: out, ms: now() - t0 };
+  }
+
+  /** 排序：NULL 永遠最後；數值用 Number；字串 localeCompare('zh-Hant')；平手維持原序 */
+  function sortIndices(d, indices, ci, dir, isNum) {
+    var out = indices.slice();
+    var rows = d.rows, mul = dir === 'desc' ? -1 : 1;
+    out.sort(function (a, b) {
+      var va = rows[a][ci], vb = rows[b][ci];
+      var na = isNullish(va), nb = isNullish(vb);
+      if (na && nb) return a - b;
+      if (na) return 1;
+      if (nb) return -1;
+      var cmp;
+      if (isNum) {
+        cmp = Number(va) - Number(vb);
+        if (!isFinite(cmp)) cmp = String(va).localeCompare(String(vb));
+      } else {
+        cmp = String(va).localeCompare(String(vb), 'zh-Hant');
+      }
+      return cmp * mul || (a - b);
+    });
+    return out;
+  }
+
+  /* ---------- global search index（六模組；欄位清單由 manifest.search_fields 提供） ---------- */
+  /**
+   * manifest.modules: [{id, shard, search_fields}]
+   * shards: {shardKey: {cols, rows}}
+   * manifest.aux 內若有 search_target（cycles_catalog）：一併建入該模組
+   * 回傳 {entries:[{m,f,v,l}], ms}
+   */
+  function buildSearchIndex(manifest, shards) {
+    var t0 = now();
+    var entries = [];
+    var seen = Object.create(null);
+    function push(mod, field, val) {
+      if (isNullish(val)) return;
+      var v = String(val);
+      if (v === '') return;
+      var key = mod + '|' + field + '|' + v;
+      if (seen[key]) return;
+      seen[key] = 1;
+      entries.push({ m: mod, f: field, v: v, l: v.toLowerCase() });
+    }
+    var mods = manifest.modules || [];
+    for (var mi = 0; mi < mods.length; mi++) {
+      var m = mods[mi];
+      var d = shards[m.shard];
+      if (!d) continue;
+      var fields = m.search_fields || [];
+      for (var fi = 0; fi < fields.length; fi++) {
+        var ci = colIndex(d.cols, fields[fi]);
+        if (ci < 0) continue;
+        for (var r = 0; r < d.rows.length; r++) push(m.id, fields[fi], d.rows[r][ci]);
+      }
+    }
+    var aux = manifest.aux || {};
+    for (var ak in aux) {
+      if (!Object.prototype.hasOwnProperty.call(aux, ak)) continue;
+      var a = aux[ak];
+      if (!a || !a.search_module || !a.shard) continue;
+      var ad = shards[a.shard];
+      if (!ad) continue;
+      var afields = a.search_fields || [];
+      for (var afi = 0; afi < afields.length; afi++) {
+        var aci = colIndex(ad.cols, afields[afi]);
+        if (aci < 0) continue;
+        for (var ar = 0; ar < ad.rows.length; ar++) push(a.search_module, afields[afi], ad.rows[ar][aci]);
+      }
+    }
+    return { entries: entries, ms: now() - t0 };
+  }
+
+  function colIndex(cols, key) {
+    for (var i = 0; i < cols.length; i++) if (cols[i].k === key) return i;
+    return -1;
+  }
+
+  /**
+   * 分組搜尋：count＝該模組命中索引項數（去重後）；items＝依值去重、每組最多 limit 筆
+   * 回傳 {query, total, groups:[{mod, count, items:[{field, v}]}]}
+   */
+  function searchIndex(index, q, manifest, limit) {
+    var qq = (q || '').trim().toLowerCase();
+    if (!qq) return { query: q, total: 0, groups: [] };
+    limit = limit || 6;
+    var byMod = Object.create(null);
+    var entries = index.entries || index;
+    var total = 0;
+    for (var i = 0; i < entries.length; i++) {
+      var e = entries[i];
+      if (e.l.indexOf(qq) < 0) continue;
+      total++;
+      if (!byMod[e.m]) byMod[e.m] = { mod: e.m, count: 0, items: [], seenV: Object.create(null) };
+      var g = byMod[e.m];
+      g.count++;
+      if (g.items.length < limit && !g.seenV[e.v]) {
+        g.seenV[e.v] = 1;
+        g.items.push({ field: e.f, v: e.v });
+      }
+    }
+    var groups = [];
+    var order = ((manifest && manifest.module_order) || []).slice();
+    for (var ok = 0; ok < order.length; ok++) {
+      var g = byMod[order[ok]];
+      if (g) { groups.push(g); delete byMod[order[ok]]; }
+    }
+    Object.keys(byMod).sort().forEach(function (k) { groups.push(byMod[k]); });
+    return { query: q, total: total, groups: groups };
+  }
+
+  return {
+    OPS: OPS,
+    DEFAULT_MOD: DEFAULT_MOD,
+    esc: esc,
+    isNullish: isNullish,
+    fmtNum: fmtNum,
+    covText: covText,
+    now: now,
+    encSeg: encSeg,
+    effectiveConds: effectiveConds,
+    serializeState: serializeState,
+    parseState: parseState,
+    testCond: testCond,
+    filterIndices: filterIndices,
+    sortIndices: sortIndices,
+    buildSearchIndex: buildSearchIndex,
+    searchIndex: searchIndex,
+    colIndex: colIndex
+  };
+});
+
+</script>
+<script>
+/* polar-m 圖表 P0 — 共用基礎核心（純函式：無 DOM；瀏覽器 window.PMChartCore / node require）
+ * 規格：docs/design-web-charts-2026-12.md §4（調色盤／字級版面 token／caption）、§7（SVG／CSV／caption 匯出）
+ * 紅線：缺值三態（缺欄／NULL／0）不混；NULL 在 CSV 留空、不補 0；不做顯著性宣稱；
+ *       全部圖是「MAG 目錄組成／功能潛力，非群落丰度」。
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
+  if (root) { root.PMChartCore = api; }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var DATA_TYPE_NOTE = 'MAG 目錄組成／功能潛力，非群落丰度';
+  var SUBSET_N_NOTE = '子集 N：cycles 365、enzyme 171、BGC 162';
+
+  /* ---------- 色盲安全調色盤 token（全站／論文圖同一套；設計書 §4.1） ---------- */
+  var PAL = {
+    ink: '#0b1b24', ink2: '#1b3440', muted: '#5c7078', line: '#c9d2d2',
+    phylum: ['#E69F00', '#56B4E9', '#009E73', '#F0E442', '#0072B2', '#D55E00', '#CC79A7', '#000000', '#999933', '#882255'],
+    other: '#8f9499',
+    polar: { arctic: '#0072B2', antarctic: '#56B4E9', three_poles: '#009E73', alpine: '#E69F00', none: '#CC79A7', '': '#B9BEC3' },
+    cluster: ['#332288', '#88CCEE', '#44AA99', '#117733', '#999933', '#DDCC77', '#CC6677', '#882255', '#AA4499', '#661100', '#BBBBBB', '#000000'],
+    habitat: ['#4477AA', '#EE6677', '#228833', '#CCBB44', '#66CCEE', '#AA3377', '#BBBBBB', '#000000', '#999933', '#882255', '#88CCEE', '#44AA99', '#DADDDD'],
+    enz: { secreted: '#56B4E9', membrane: '#E69F00', cytoplasmic: '#8f9499' },
+    tier: { known: '#009E73', close: '#E69F00', novel: '#56B4E9' },
+    qt: { mq: '#56B4E9', hq_comp: '#009E73', unassessed: '#999999', mimag_hq: '#0072B2', lq: '#D55E00' },
+    viridis: ['#440154', '#482878', '#3E4989', '#31688E', '#26828E', '#1F9E89', '#35B779', '#6ECE58', '#B5DE2B', '#FDE725'],
+    accent: '#0f7a6b', warn: '#96570f'
+  };
+  var FONT_SANS = "Arial, Helvetica, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif";
+  var FONT_MONO = "'Cascadia Mono', Consolas, Menlo, monospace";
+
+  /* ---------- 字級與版面 token（設計書 §4.2；1 單位＝0.25 mm） ---------- */
+  var LAYOUT = {
+    unitsPerMm: 4,
+    widthMm: { single: 90, double: 180 },
+    widthUnits: { single: 360, double: 720 },
+    minPadUnits: 8,
+    captionPt: 9.4,
+    captionLineHeight: 1.58,
+    grid: { minor: 10, major: 20, domain: 22 }
+  };
+  var TYPE = {
+    note: { wide: 8.2, narrow: 7.4 },
+    tick: { wide: 8.6, narrow: 7.8 },
+    label: { wide: 9.2, narrow: 8.2 },
+    title: { wide: 12.0, narrow: 11.5 },
+    legend: { wide: 8.6, narrow: 7.8 },
+    minPrintPt: 6
+  };
+  var WIDTHS = [180, 90];
+
+  /* ---------- 基本工具 ---------- */
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+  function isNum(v) { return typeof v === 'number' && isFinite(v); }
+  function fmtInt(n) {
+    var x = Number(n);
+    if (!isFinite(x)) return '—';
+    return Math.round(x).toLocaleString('en-US');
+  }
+  function fmtPct(x, d) {
+    if (x === null || x === undefined || !isFinite(Number(x))) return '—';
+    return Number(x).toFixed(d === undefined ? 1 : d) + '%';
+  }
+  function round(n, d) {
+    var p = Math.pow(10, d === undefined ? 2 : d);
+    return Math.round(n * p) / p;
+  }
+  function hex2rgb(h) {
+    h = String(h).replace('#', '');
+    if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function rgb2hex(r, g, b) {
+    return '#' + [r, g, b].map(function (v) {
+      return Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    }).join('');
+  }
+  function viridis(t) {
+    var s = PAL.viridis;
+    t = Math.max(0, Math.min(1, t));
+    var p = t * (s.length - 1);
+    var i = Math.min(s.length - 2, Math.floor(p));
+    var f = p - i;
+    var a = hex2rgb(s[i]), b = hex2rgb(s[i + 1]);
+    return rgb2hex(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f);
+  }
+  function lum(hex) {
+    var c = hex2rgb(hex);
+    return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+  }
+  function textOn(hex) { return lum(hex) < 0.55 ? '#ffffff' : '#0b1b24'; }
+
+  /* ---------- 缺值三態（缺欄 / NULL / 0） ---------- */
+  /** 回傳 'missing'（欄不存在／undefined）｜'null'（空字串／字面 NULL／NA）｜'zero'（明確 0）｜'value' */
+  function nullState(v) {
+    if (v === undefined) return 'missing';
+    if (v === null) return 'null';
+    if (typeof v === 'string') {
+      var t = v.trim();
+      if (t === '' || t.toUpperCase() === 'NULL' || t.toUpperCase() === 'NA') return 'null';
+      var n = Number(t);
+      if (isFinite(n)) return n === 0 ? 'zero' : 'value';
+      return 'value';
+    }
+    if (typeof v === 'number') {
+      if (!isFinite(v)) return 'null';
+      return v === 0 ? 'zero' : 'value';
+    }
+    return 'value';
+  }
+  function nullTriadLegend() {
+    return '缺值三態：缺（欄不存在，manifest 缺欄）／NULL（空字串，CSV 空白，不補 0）／0（明確量測值）';
+  }
+
+  /* ---------- CSV（UTF-8 BOM、CRLF、RFC 4180、NULL 空字串） ---------- */
+  function csvEscape(v) {
+    if (v === null || v === undefined) return '';
+    var s = String(v);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toCSV(header, rows) {
+    var out = [header].concat(rows).map(function (r) { return r.map(csvEscape).join(','); }).join('\r\n') + '\r\n';
+    return out;
+  }
+  function toCSVWithBom(header, rows) { return '\ufeff' + toCSV(header, rows); }
+  function csvLineCount(text) {
+    var t = String(text).replace(/^\ufeff/, '');
+    if (!t) return 0;
+    var m = t.match(/\r\n/g);
+    return m ? m.length : 0;
+  }
+
+  /* ---------- 模型 / CSV 列（圖 1／4／6） ---------- */
+  function fig1Model(D, groupKey) {
+    var f = D.fig1;
+    var groups = (f.groups[groupKey] || []).filter(function (g) { return g.n > 0; });
+    return { f: f, groupKey: groupKey, groups: groups, cats: f.categories, nTotal: f.n_total };
+  }
+  function fig1Csv(D, groupKey) {
+    var model = fig1Model(D, groupKey);
+    var rows = [];
+    model.groups.forEach(function (g) {
+      model.cats.forEach(function (c, i) {
+        rows.push([
+          model.groupKey === 'cohorts' ? 'cohort' : 'quality_tier',
+          g.id, g.label, c, g.n, g.counts[i],
+          g.n >= 30 ? g.pct[i] : '',
+          g.n >= 30 ? g.ci_low[i] : '',
+          g.n >= 30 ? g.ci_high[i] : '',
+          g.n < 30 ? 'n<30: counts only, no proportion/CI' : ''
+        ]);
+      });
+    });
+    return {
+      header: ['group_axis', 'group_id', 'group_label', 'phylum', 'group_n', 'n', 'proportion_pct', 'ci_low_pct', 'ci_high_pct', 'note'],
+      rows: rows
+    };
+  }
+
+  function fig4Cats(D, mode) {
+    var f = D.fig4;
+    var cats, idx;
+    if (mode === 'cluster') {
+      cats = f.clusters.map(function (c, i) {
+        return { id: c.id, label: c.id, n: c.n, color: PAL.cluster[i % PAL.cluster.length] };
+      });
+      idx = 2;
+    } else if (mode === 'habitat') {
+      cats = f.habitat.map(function (h, i) {
+        return { id: h.id, label: h.label, n: h.n, color: PAL.habitat[i % PAL.habitat.length] };
+      });
+      idx = 4;
+    } else if (mode === 'tier') {
+      cats = f.tier.map(function (t, i) {
+        return { id: t.id, label: t.id, n: t.n, color: PAL.qt[t.id] || PAL.cluster[i % PAL.cluster.length] };
+      });
+      idx = 5;
+    } else {
+      cats = f.polar.map(function (p) {
+        return { id: p.id, label: p.label, n: p.n, color: PAL.polar[p.id] || PAL.other };
+      });
+      idx = 3;
+    }
+    return { cats: cats, idx: idx };
+  }
+  function fig4Csv(D) {
+    var f = D.fig4;
+    var rows = f.rows.map(function (r) {
+      return [
+        r.id, r.cl, r.po === '' ? '' : r.po, r.ha, r.ti, r.x, r.y,
+        r.bp === null ? '' : r.bp,
+        r.gc === null ? '' : r.gc,
+        r.n50 === null ? '' : r.n50
+      ];
+    });
+    return {
+      header: ['Genome', 'composition_cluster', 'polar_class', 'habitat_class', 'quality_tier', 'UMAP X', 'UMAP Y', 'Genome size (bp)', 'GC (%)', 'Scaffold N50 (bp)'],
+      rows: rows
+    };
+  }
+
+  function fig6CsvBubbles(D) {
+    var f = D.fig6;
+    var statsById = {};
+    f.module_stats.forEach(function (m) { statsById[m.id] = m; });
+    var rows = f.bubbles.map(function (b) {
+      var st = statsById[b.module] || {};
+      return [
+        b.module, f.module_names[b.module] || '', st.cycle || '', b.group, b.n_group, b.n_ko,
+        b.mean === null ? '' : b.mean,
+        b.ci_low === null ? '' : b.ci_low,
+        b.ci_high === null ? '' : b.ci_high
+      ];
+    });
+    return {
+      header: ['module', 'module_name', 'cycle', 'polar_group', 'n_genomes_in_group', 'n_ko_genomes', 'mean_completeness_pct', 'ci_low_pct', 'ci_high_pct'],
+      rows: rows
+    };
+  }
+  function fig6CsvBox(D) {
+    var f = D.fig6;
+    var rows = [];
+    f.boxplots.forEach(function (b) {
+      if (!b || b.n === undefined) return;
+      rows.push([
+        b.module, f.module_names[b.module] || '', b.group, b.n, b.q1, b.med, b.q3,
+        b.whisk_lo, b.whisk_hi, (b.outliers || []).join(';')
+      ]);
+    });
+    return {
+      header: ['module', 'module_name', 'polar_group', 'n', 'q1_pct', 'median_pct', 'q3_pct', 'whisker_low_pct', 'whisker_high_pct', 'outliers'],
+      rows: rows
+    };
+  }
+
+  /* ---------- caption 產生器（欄位固定；見設計書 §4.3） ---------- */
+  function sha8(D, key) {
+    var p = (D.provenance || {})[key];
+    return p && p.sha256_8 ? p.sha256_8 + '…' : '';
+  }
+  function groupText(groups) {
+    return groups.map(function (g) { return g.label.replace(/（.*?）/g, '') + ' n=' + fmtInt(g.n); }).join('、');
+  }
+  function provenanceLine(D, key) {
+    var p = (D.provenance || {})[key] || {};
+    return 'provenance：build 時由 pm-web-renderer 自真資料檔實算（' + (p.path || '') + '；sha256 ' + (p.sha256_8 || '') + '…；as-of ' + (p.as_of || D.meta.as_of) + '）';
+  }
+  function fig1CaptionFields(D, groupKey) {
+    var m = fig1Model(D, groupKey);
+    var f = m.f;
+    var groupsStr = groupText(m.groups);
+    var text = '圖 1｜基因體目錄的門組成（' + DATA_TYPE_NOTE + '）。' +
+      '資料：analysis_set_v2.tsv（' + f.source + '；sha256 ' + sha8(D, 'analysis_set_v2') + '；as-of ' + f.as_of + '）。' +
+      '分析集 ' + fmtInt(f.n_analysis_set) + ' 列中，gtdb_taxonomy 有效 ' + fmtInt(f.n_total) + ' 列（' + fmtInt(f.n_taxonomy_null_literal) + ' 列為字面 NULL，不計入比例）。' +
+      'N = ' + fmtInt(f.n_total) + '（分母＝有效分類基因體數）；分組：' + groupsStr + '。' +
+      'Top 10 門＋其他 ' + f.other_named_phyla.length + ' 門；長條為組內相對比例（%），誤差棒為 1,000 次 multinomial bootstrap 95% CI（seed 20261222）；n<30 的組改繪個別基因體點、不估計比例、不給 CI。' +
+      '未做顯著性檢定。' + provenanceLine(D, 'analysis_set_v2') + '。' + SUBSET_N_NOTE + '。' +
+      '棲地／極區分組不可用（可 join ' + f.unavailable_axes.habitat_class.join_n + ' 列，habitat 標籤僅 ' + f.unavailable_axes.habitat_class.labeled_n + ' 列）。';
+    return {
+      figure: '圖 1', claim: '基因體目錄的門組成', dataType: DATA_TYPE_NOTE,
+      source: 'analysis_set_v2.tsv', sourcePath: f.source, sha256: sha8(D, 'analysis_set_v2'), asOf: f.as_of,
+      n: f.n_total, denominator: '有效分類基因體數（gtdb_taxonomy 非字面 NULL）',
+      groups: groupsStr, method: 'multinomial bootstrap 1,000×, seed 20261222, 95% percentile CI（線性內插）',
+      nLt30: 'n<30 的組改繪個別基因體點、不估計比例、不給 CI',
+      provenance: provenanceLine(D, 'analysis_set_v2'), redline: DATA_TYPE_NOTE + '；未做顯著性檢定；' + SUBSET_N_NOTE,
+      text: text
+    };
+  }
+  function fig1Caption(D, groupKey) { return fig1CaptionFields(D, groupKey).text; }
+
+  function fig4ModeLabel(mode) {
+    if (mode === 'cluster') return 'composition_cluster（12 群；非物種群，僅組成特徵分群）';
+    if (mode === 'habitat') return 'habitat_class（l1；2,347 列無棲地標籤，如實標「無標籤」不補 0）';
+    if (mode === 'tier') return 'quality_tier（store cluster 定義：unassessed 4,751／mq 29／hq_comp 14／lq 2；mimag_hq 0：2 隻 lab isolate 已排除）';
+    return 'polar_class（arctic n=3,947；antarctic n=527；three_poles 28；alpine 16；none 6；無標籤 274）';
+  }
+  function fig4CaptionFields(D, mode) {
+    var f = D.fig4;
+    var mc = mode || 'polar';
+    var text = '圖 4｜全基因體 UMAP 投影（' + fmtInt(f.n_total) + ' 個 MAG；' + DATA_TYPE_NOTE + '）。' +
+      '資料：composition_cluster.csv（' + f.source + '；sha256 ' + sha8(D, 'composition_cluster') + '；as-of ' + f.as_of + '）。' +
+      'N = ' + fmtInt(f.n_total) + '（分母＝store MAG 數；UMAP 座標 4,796/4,796）；每點 = 1 個 MAG，座標為 UMAP-1／UMAP-2（2D 投影；距離僅供視覺分群參考）；composition_cluster ≠ 物種群（非物種群）、UMAP 2D 距離不是證據。' +
+      '著色：' + fig4ModeLabel(mc) + '。圖例數字為該類 MAG 數（合計 4,796）；本圖為描述性散點（census；無 CI；未做顯著性檢定）。' +
+      provenanceLine(D, 'composition_cluster') + '。' + SUBSET_N_NOTE + '；4,796 ≠ 1,304（不同資料集）。';
+    return {
+      figure: '圖 4', claim: '全基因體 UMAP 投影（著色）', dataType: DATA_TYPE_NOTE,
+      source: 'composition_cluster.csv', sourcePath: f.source, sha256: sha8(D, 'composition_cluster'), asOf: f.as_of,
+      n: f.n_total, denominator: 'store MAG 數（UMAP 座標 4,796/4,796）',
+      groups: fig4ModeLabel(mc), method: '描述性散點（census；無 CI、無顯著性檢定）',
+      nLt30: '類別 n 全數列於圖例；不給比例 CI',
+      provenance: provenanceLine(D, 'composition_cluster'), redline: DATA_TYPE_NOTE + '；composition_cluster ≠ 物種群；UMAP 2D 距離不是證據；' + SUBSET_N_NOTE,
+      text: text
+    };
+  }
+  function fig4Caption(D, mode) { return fig4CaptionFields(D, mode).text; }
+
+  function fig6CaptionFields(D) {
+    var f = D.fig6;
+    var gs = f.groups.map(function (g) { return g.label.replace(/（.*?）/g, '') + ' n=' + fmtInt(g.n); }).join('、');
+    var text = '圖 6｜C/N/P/S 循環模組完整度（KO 存在性自算；' + DATA_TYPE_NOTE + '）。' +
+      '資料：cycles_module_completeness.csv（' + f.source + '；sha256 ' + sha8(D, 'cycles_module_completeness') + '；as-of ' + f.as_of + '）；' +
+      fmtInt(f.n_rows) + ' 列 × ' + f.n_genomes + ' 基因體 × ' + f.n_modules + ' 模組（C 43／N 6／S 3；P 為目錄缺口 → NO_DATA，不畫 0）。' +
+      'N = ' + f.n_genomes + '（分母＝各極區分組基因體數：' + gs + '）。' +
+      '上：模組×極區分組氣泡圖（Top ' + f.top_modules.length + ' modules by n_ko）；圓面積 ∝ 該分組「有 KO（≥1 step 存在）」的基因體數 n_ko（分母＝該分組基因體數）；顏色＝這些基因體的平均模組完整度（steps_present/steps_total ×100，viridis 0–100）；' +
+      '95% bootstrap CI（1,000×、seed 20261222、重抽該格 n_ko 個基因體）。' +
+      '下：4 個重點模組完整度箱形圖（所有有值的基因體；q1/中位數/q3、1.5×IQR 鬚；n<30 疊個別點、不畫箱形）。' +
+      fmtInt(f.n_rows_blank_completeness) + ' 列（' + f.n_genomes_blank_completeness + ' 個基因體）steps_present 空白 → 排除、不補 0（public 子集全部 ko_annotated=1）。' +
+      '分數非 METABOLIC 官方分數（模組定義 GPL-3.0-or-later）；未做顯著性檢定。' +
+      provenanceLine(D, 'cycles_module_completeness') + '。' + SUBSET_N_NOTE + '；365 ≠ 4,796。';
+    return {
+      figure: '圖 6', claim: 'C/N/P/S 循環模組完整度（氣泡＋箱形）', dataType: DATA_TYPE_NOTE,
+      source: 'cycles_module_completeness.csv', sourcePath: f.source, sha256: sha8(D, 'cycles_module_completeness'), asOf: f.as_of,
+      n: f.n_genomes, denominator: '各極區分組基因體數（' + gs + '）',
+      groups: gs,
+      method: 'mean bootstrap 1,000×, seed 20261222, 重抽 n_ko 個基因體；箱形 q1/med/q3（type-7）＋1.5×IQR 鬚',
+      nLt30: 'n<30 只畫個別點；氣泡 n_ko=0 畫 ×',
+      provenance: provenanceLine(D, 'cycles_module_completeness'),
+      redline: DATA_TYPE_NOTE + '；非 METABOLIC 官方分數（GPL-3.0-or-later）；P NO_DATA；空白 104 列不補 0；未做顯著性檢定；' + SUBSET_N_NOTE,
+      text: text
+    };
+  }
+  function fig6Caption(D) { return fig6CaptionFields(D).text; }
+
+  /* ---------- 圖表頁 URL 狀態（#/charts?w=&g1=&c4=；預設省略） ---------- */
+  function parseChartsState(raw) {
+    var st = { view: 'charts', w: 180, g1: 'quality_tier', c4: 'polar' };
+    if (!raw || typeof raw !== 'string') return st;
+    raw = raw.replace(/^#/, '');
+    if (raw.indexOf('/charts') !== 0) return null;
+    var rest = raw.slice('/charts'.length);
+    if (rest && rest[0] !== '?') return st;
+    var qs = (rest.slice(1) || '').split('&');
+    for (var i = 0; i < qs.length; i++) {
+      if (!qs[i]) continue;
+      var ei = qs[i].indexOf('=');
+      var k = decodeURIComponent(ei < 0 ? qs[i] : qs[i].slice(0, ei));
+      var v = ei < 0 ? '' : decodeURIComponent(qs[i].slice(ei + 1));
+      if (k === 'w') st.w = (v === '90' || v === '360') ? 90 : 180;
+      else if (k === 'g1') st.g1 = (v === 'cohorts') ? 'cohorts' : 'quality_tier';
+      else if (k === 'c4') st.c4 = (v === 'cluster' || v === 'tier' || v === 'habitat') ? v : 'polar';
+    }
+    return st;
+  }
+  function serializeChartsState(st) {
+    var parts = [];
+    if (st.w === 90) parts.push('w=90');
+    if (st.g1 && st.g1 !== 'quality_tier') parts.push('g1=' + encodeURIComponent(st.g1));
+    if (st.c4 && st.c4 !== 'polar') parts.push('c4=' + encodeURIComponent(st.c4));
+    return '#/charts' + (parts.length ? '?' + parts.join('&') : '');
+  }
+
+  return {
+    DATA_TYPE_NOTE: DATA_TYPE_NOTE,
+    SUBSET_N_NOTE: SUBSET_N_NOTE,
+    PAL: PAL,
+    FONT_SANS: FONT_SANS,
+    FONT_MONO: FONT_MONO,
+    LAYOUT: LAYOUT,
+    TYPE: TYPE,
+    WIDTHS: WIDTHS,
+    esc: esc,
+    fmtInt: fmtInt,
+    fmtPct: fmtPct,
+    round: round,
+    viridis: viridis,
+    textOn: textOn,
+    nullState: nullState,
+    nullTriadLegend: nullTriadLegend,
+    csvEscape: csvEscape,
+    toCSV: toCSV,
+    toCSVWithBom: toCSVWithBom,
+    csvLineCount: csvLineCount,
+    fig1Model: fig1Model,
+    fig1Csv: fig1Csv,
+    fig1CaptionFields: fig1CaptionFields,
+    fig1Caption: fig1Caption,
+    fig4Cats: fig4Cats,
+    fig4Csv: fig4Csv,
+    fig4CaptionFields: fig4CaptionFields,
+    fig4Caption: fig4Caption,
+    fig6CsvBubbles: fig6CsvBubbles,
+    fig6CsvBox: fig6CsvBox,
+    fig6CaptionFields: fig6CaptionFields,
+    fig6Caption: fig6Caption,
+    parseChartsState: parseChartsState,
+    serializeChartsState: serializeChartsState
+  };
+});
+
+/* polar-m 圖表 P0 — 前端渲染＋匯出＋頁面殼（依賴 PMChartCore 與 window.__PM_CHARTS）
+ * 規格：docs/design-web-charts-2026-12.md §3（圖 1／4／6）、§4（學術規格）、§7（匯出）
+ * 零外部資源：無 fetch／XHR／外部字型；SVG 文字為 <text>、顏色寫在屬性；CSV UTF-8 BOM、CRLF、NULL 空白。
+ */
+(function (global) {
+  'use strict';
+  var K = global.PMChartCore;
+  var D = global.__PM_CHARTS || null;
+  var C = K.PAL;
+  var FONT_SANS = K.FONT_SANS;
+  var FONT_MONO = K.FONT_MONO;
+  var NS = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
+  var fmtInt = K.fmtInt;
+  var fmtPct = K.fmtPct;
+  var esc = K.esc;
+
+  // ── tiny DOM helpers ──────────────────────────────────────────────────
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, kids) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) {
+      for (var k in attrs) {
+        if (attrs[k] === undefined || attrs[k] === null || attrs[k] === false) continue;
+        e.setAttribute(k, attrs[k]);
+      }
+    }
+    if (kids !== undefined && kids !== null) {
+      (Array.isArray(kids) ? kids : [kids]).forEach(function (c) {
+        if (c === null || c === undefined) return;
+        e.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+      });
+    }
+    return e;
+  }
+  function txt(x, y, s, attrs) {
+    return el('text', Object.assign({ x: x, y: y, 'font-family': FONT_SANS, 'font-size': 9.5, fill: C.ink }, attrs || {}), s);
+  }
+  function line(x1, y1, x2, y2, attrs) {
+    return el('line', Object.assign({ x1: x1, y1: y1, x2: x2, y2: y2, stroke: C.ink }, attrs || {}));
+  }
+  function rect(x, y, w, h, attrs) { return el('rect', Object.assign({ x: x, y: y, width: w, height: h }, attrs || {})); }
+  function circle(cx, cy, r, attrs) { return el('circle', Object.assign({ cx: cx, cy: cy, r: r }, attrs || {})); }
+  function svgRoot(W, H, label) {
+    return el('svg', { xmlns: NS, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': label || 'chart', 'font-family': FONT_SANS, 'data-units-per-mm': 4 });
+  }
+  var _mctx = null;
+  function tw(s, size) {
+    try {
+      if (!_mctx) _mctx = document.createElement('canvas').getContext('2d');
+      _mctx.font = size + 'px ' + FONT_SANS;
+      var w = _mctx.measureText(String(s)).width;
+      if (w > 0) return w;
+    } catch (e) { /* fallthrough */ }
+    var w2 = 0;
+    for (var i = 0; i < String(s).length; i++) {
+      var ch = String(s).charCodeAt(i);
+      w2 += ch > 0x2e80 ? size * 1.02 : size * 0.58;
+    }
+    return w2;
+  }
+
+  // ── tooltip（精確 n／分母／CI）────────────────────────────────────────
+  var TIP = {
+    node: null,
+    ensure: function () {
+      if (!this.node) {
+        this.node = document.createElement('div');
+        this.node.className = 'chart-tip';
+        this.node.setAttribute('role', 'tooltip');
+        document.body.appendChild(this.node);
+      }
+      return this.node;
+    },
+    show: function (html, ev) {
+      var n = this.ensure();
+      n.innerHTML = html;
+      n.style.display = 'block';
+      var pad = 14, r = n.getBoundingClientRect();
+      var x = ev.clientX + pad, y = ev.clientY + pad;
+      if (x + r.width > window.innerWidth - 8) x = ev.clientX - r.width - pad;
+      if (y + r.height > window.innerHeight - 8) y = ev.clientY - r.height - pad;
+      n.style.left = Math.max(4, x) + 'px';
+      n.style.top = Math.max(4, y) + 'px';
+    },
+    hide: function () { if (this.node) this.node.style.display = 'none'; }
+  };
+  function bindTip(node, htmlFn) {
+    node.addEventListener('mousemove', function (ev) { TIP.show(htmlFn(ev), ev); });
+    node.addEventListener('mouseleave', function () { TIP.hide(); });
+  }
+  function tipRow(k, v) { return '<div class="tr"><span>' + esc(k) + '</span><b>' + v + '</b></div>'; }
+
+  // ── legend (wrapping) ─────────────────────────────────────────────────
+  function legend(items, x0, y0, maxW, opts) {
+    opts = opts || {};
+    var size = opts.size || 8.6;
+    var sw = opts.swatch === 'dot' ? 8 : 9;
+    var gapX = 12, gapY = 4, rowH = size + 5;
+    var kids = [], x = x0, y = y0, rows = 1;
+    items.forEach(function (it) {
+      var w = sw + 4 + tw(it.label, size);
+      if (x + w > x0 + maxW && x > x0) { x = x0; y += rowH; rows++; }
+      var g = el('g', {});
+      if (opts.dim && it.dim) g.setAttribute('opacity', '0.28');
+      if (opts.swatch === 'dot') {
+        g.appendChild(circle(x + sw / 2, y - size * 0.32, sw / 2, { fill: it.color, stroke: opts.stroke || 'none' }));
+      } else {
+        g.appendChild(rect(x, y - size * 0.86, sw, sw, { fill: it.color }));
+      }
+      g.appendChild(txt(x + sw + 4, y, it.label, { 'font-size': size, fill: C.ink }));
+      if (it.onClick) {
+        g.style.cursor = 'pointer';
+        g.addEventListener('click', it.onClick);
+      }
+      if (it.tip) bindTip(g, it.tip);
+      kids.push(g);
+      x += w + gapX;
+    });
+    return { nodes: kids, height: rows * rowH };
+  }
+
+  // ── 匯出（SVG／CSV／caption）─────────────────────────────────────────
+  function downloadText(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+      var u = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = u;
+      a.download = name;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+    } catch (e) {
+      var a2 = document.createElement('a');
+      a2.href = 'data:' + (mime || 'text/plain') + ';charset=utf-8,' + encodeURIComponent(text);
+      a2.download = name;
+      document.body.appendChild(a2);
+      a2.click();
+      a2.remove();
+    }
+    if (global.__pmToast) global.__pmToast('已匯出 ' + name);
+  }
+  function sanitizeSvgForExport(svgEl, title, desc) {
+    var c = svgEl.cloneNode(true);
+    var vb = c.getAttribute('viewBox').split(/\s+/).map(Number);
+    var W = vb[2], H = vb[3];
+    c.setAttribute('width', (W / 4) + 'mm');
+    c.setAttribute('height', (H / 4) + 'mm');
+    c.setAttribute('xmlns', NS);
+    var t = el('title', {}, title || 'polar-m figure');
+    var d = el('desc', {}, desc || 'polar-m chart P0 figure. Text is kept as SVG <text> elements (editable). Generic font-family only; no external fonts. MAG catalogue composition / functional potential, not community abundance.');
+    c.insertBefore(t, c.firstChild);
+    c.insertBefore(d, c.firstChild);
+    Array.prototype.forEach.call(c.querySelectorAll('.ly-click'), function (n) {
+      n.removeAttribute('class');
+      n.style.cursor = '';
+    });
+    Array.prototype.forEach.call(c.querySelectorAll('[style]'), function (n) {
+      if (!n.getAttribute('style') || n.getAttribute('style') === 'cursor: pointer;') n.removeAttribute('style');
+    });
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(c) + '\n';
+  }
+  function svgDesc(kind, extra) {
+    var pv = (D && D.provenance) || {};
+    var key = kind === 'fig4' ? 'composition_cluster' : (kind === 'fig6' ? 'cycles_module_completeness' : 'analysis_set_v2');
+    var p = pv[key] || {};
+    return 'polar-m ' + kind + ' — MAG 目錄組成／功能潛力，非群落丰度. Source: ' + (p.path || '') + ' (sha256 ' + (p.sha256_8 || '') + '…, as-of ' + (p.as_of || '') + '); seed ' + D.meta.seed + '; bootstrap ' + D.meta.bootstrap_reps + '×. ' + (extra || '');
+  }
+
+  // ── 圖 1：門組成堆疊長條 ──────────────────────────────────────────────
+  function renderFig1(W, opt) {
+    opt = opt || {};
+    var groupKey = opt.group || 'quality_tier';
+    var model = K.fig1Model(D, groupKey);
+    var f = model.f, cats = model.cats, groups = model.groups;
+    var k = cats.length;
+    var small = W < 500;
+    var size = small ? K.TYPE.label.narrow : K.TYPE.label.wide;
+    var noteSz = small ? K.TYPE.note.narrow : K.TYPE.note.wide;
+    var M = { l: small ? 84 : 118, r: small ? 10 : 22, t: 22 };
+    var barH = small ? 27 : 32, gap = small ? 30 : 32;
+    var plotX = M.l, plotW = W - M.l - M.r;
+    var barsTop = M.t + 6;
+    var colors = cats.map(function (c, i) { return i < f.categories_named.length ? C.phylum[i % C.phylum.length] : C.other; });
+    var barsH = groups.reduce(function (a, g) { return a + (g.n < 30 ? Math.max(barH, 22) : barH) + gap; }, 0) - gap;
+    var axisY = barsTop + barsH + 16;
+    var legItems = cats.map(function (c, i) { return { label: c, color: colors[i] }; });
+    var legMaxW = W - 2 * (small ? 12 : 24);
+    var legTop = axisY + 42;
+    var leg = legend(legItems, small ? 12 : 24, legTop, legMaxW, { size: small ? K.TYPE.legend.narrow : K.TYPE.legend.wide });
+    var extraNote = groupKey === 'cohorts' ? 12 : 0;
+    var H = Math.ceil(legTop + leg.height + 12 + extraNote);
+    var root = svgRoot(W, H, 'Figure 1: phylum composition (catalogue composition, N=' + f.n_total + ')');
+    root.appendChild(txt(12, 12, 'N = ' + fmtInt(f.n_total) + ' valid genomes · catalogue composition, not abundance', { 'font-size': noteSz, fill: C.muted }));
+    var gSel = opt.selected || null;
+    var y = barsTop;
+    groups.forEach(function (g) {
+      var isSmallN = g.n < 30;
+      var gLabel = g.label.replace(/（.*?）/, '');
+      var l1 = small ? (gLabel + ' · ' + fmtInt(g.n)) : gLabel;
+      root.appendChild(txt(M.l - 8, y + (isSmallN ? 10 : barH * 0.45), l1, { 'font-size': size, 'text-anchor': 'end', 'font-weight': 600 }));
+      if (!small) {
+        root.appendChild(txt(M.l - 8, y + barH * 0.45 + 12, 'n=' + fmtInt(g.n), { 'font-size': size - 1.2, 'text-anchor': 'end', fill: C.muted, 'font-family': FONT_MONO }));
+      }
+      root.appendChild(line(plotX, y + (isSmallN ? 18 : barH), plotX + plotW, y + (isSmallN ? 18 : barH), { stroke: '#e1e6e6', 'stroke-width': 0.8 }));
+      if (isSmallN) {
+        var sq = small ? 5.5 : 6, st = sq + 1.6, x = plotX;
+        cats.forEach(function (c, i) {
+          for (var j = 0; j < g.counts[i]; j++) {
+            root.appendChild(rect(x, y, sq, sq, { fill: colors[i], stroke: '#ffffff', 'stroke-width': 0.5 }));
+            x += st;
+          }
+        });
+        var hitSmall = rect(plotX, y - 2, plotW, 24, { fill: 'transparent' });
+        bindTip(hitSmall, function () {
+          return '<div class="tt">' + esc(g.label) + '</div>' + tipRow('n', fmtInt(g.n) + ' / ' + fmtInt(f.n_total)) +
+            '<div class="tf">n&lt;30 → 個別基因體點、不估計比例、不給 CI（bootstrap 1,000× 不適用）</div>';
+        });
+        if (opt.onSelect) {
+          hitSmall.style.cursor = 'pointer';
+          hitSmall.addEventListener('click', function () { opt.onSelect(null, g.id); });
+        }
+        root.appendChild(hitSmall);
+        root.appendChild(txt(plotX, y + 19, small ? 'n<30 → individual genomes (no proportion/CI)' : 'n<30 → individual genomes (each square = 1 genome); no proportion or CI', { 'font-size': small ? K.TYPE.note.narrow : 7.8, fill: C.warn }));
+      } else {
+        var x2 = plotX;
+        cats.forEach(function (c, i) {
+          var p = g.pct[i];
+          if (p === null || p === undefined) return;
+          var w = p / 100 * plotW;
+          if (w <= 0) return;
+          var fill = colors[i];
+          var dim = gSel && ((gSel.cat !== undefined && gSel.cat !== null && gSel.cat !== i) || (gSel.group && gSel.group !== g.id));
+          var seg = rect(x2, y, Math.max(w, 0.4), barH, { fill: fill, stroke: '#ffffff', 'stroke-width': 0.6, 'fill-opacity': dim ? 0.22 : 1 });
+          root.appendChild(seg);
+          if (w > 26) {
+            root.appendChild(txt(x2 + w / 2, y + barH / 2 + 3, p.toFixed(1), { 'font-size': small ? 7.4 : 8.4, 'text-anchor': 'middle', fill: K.textOn(fill), 'font-family': FONT_MONO, 'pointer-events': 'none' }));
+          }
+          bindTip(seg, function () {
+            return '<div class="tt">' + esc(c) + '</div>' + tipRow('分組', esc(g.label)) +
+              tipRow('n / 總數', fmtInt(g.counts[i]) + ' / ' + fmtInt(g.n)) +
+              tipRow('比例（95% CI）', fmtPct(p) + '（' + fmtPct(g.ci_low[i]) + '–' + fmtPct(g.ci_high[i]) + '）') +
+              '<div class="tf">catalogue 組成，非群落丰度；multinomial bootstrap 1,000×（seed 20261222）；點擊可篩選表</div>';
+          });
+          if (opt.onSelect) {
+            seg.style.cursor = 'pointer';
+            seg.addEventListener('click', function () { opt.onSelect(i, g.id); });
+          }
+          if (g.ci_low[i] !== null && g.ci_low[i] !== undefined && w > 14) {
+            var half = Math.min(((g.ci_high[i] - g.ci_low[i]) / 2) / 100 * plotW, Math.max(w / 2 - 1, 1));
+            var cx = x2 + w / 2, cy = y + barH * 0.74;
+            root.appendChild(line(cx - half, cy, cx + half, cy, { stroke: 'rgba(11,27,36,.55)', 'stroke-width': 1.2, 'pointer-events': 'none' }));
+            root.appendChild(line(cx - half, cy - 2, cx - half, cy + 2, { stroke: 'rgba(11,27,36,.55)', 'stroke-width': 1.2, 'pointer-events': 'none' }));
+            root.appendChild(line(cx + half, cy - 2, cx + half, cy + 2, { stroke: 'rgba(11,27,36,.55)', 'stroke-width': 1.2, 'pointer-events': 'none' }));
+          }
+          x2 += w;
+        });
+        root.appendChild(rect(plotX, y, plotW, barH, { fill: 'none', stroke: 'rgba(11,27,36,.18)', 'stroke-width': 0.6, 'pointer-events': 'none' }));
+      }
+      y += barH + gap;
+    });
+    root.appendChild(line(plotX, axisY, plotX + plotW, axisY, { stroke: C.ink, 'stroke-width': 0.9 }));
+    [0, 25, 50, 75, 100].forEach(function (t) {
+      var x = plotX + t / 100 * plotW;
+      root.appendChild(line(x, axisY, x, axisY + 4, { stroke: C.ink, 'stroke-width': 0.8 }));
+      root.appendChild(txt(x, axisY + 14, t + '%', { 'font-size': small ? K.TYPE.tick.narrow : K.TYPE.tick.wide, 'text-anchor': 'middle' }));
+    });
+    root.appendChild(txt(plotX + plotW / 2, axisY + 25, 'Genome proportion within group (%)', { 'font-size': small ? 8 : 8.8, 'text-anchor': 'middle', fill: C.muted }));
+    leg.nodes.forEach(function (n) { root.appendChild(n); });
+    if (groupKey === 'cohorts') {
+      root.appendChild(txt(small ? 12 : 24, legTop + leg.height + 8, 'cohorts: hq96 (96) 與 store (45) 的 taxonomy 為字面 NULL → 0 列可計（不補 0；見資料邊界）', { 'font-size': small ? 7 : 7.6, fill: C.warn }));
+    }
+    return { svg: root, H: H, model: model };
+  }
+
+  // ── 圖 4：UMAP 著色 ────────────────────────────────────────────────────
+  function renderFig4(W, opt) {
+    opt = opt || {};
+    var mode = opt.colorBy || 'polar';
+    var sel = opt.selected || null;
+    var f = D.fig4;
+    var cats = K.fig4Cats(D, mode);
+    var small = W < 560;
+    var side = small ? Math.min(300, W - 20) : 360;
+    var padL = 34, padB = 30, padT = 16, padR = 10;
+    var plotX = padL, plotY = padT, plotW = side - padL - padR, plotH = side - padT - padB;
+    var legX = small ? 14 : side + 6;
+    var legY = small ? side + 6 : 22;
+    var legMaxW = small ? W - 28 : W - side - 22;
+    var legItems = cats.cats.map(function (c) {
+      return {
+        label: c.label + ' n=' + fmtInt(c.n),
+        color: c.color,
+        dim: sel && sel.kind === 'cat' && sel.id !== c.id,
+        onClick: opt.onSelect ? function () { opt.onSelect('cat', c.id); } : null
+      };
+    });
+    var leg = legend(legItems, legX, legY, legMaxW, { size: small ? K.TYPE.legend.narrow : 8.4, swatch: 'dot', stroke: 'rgba(0,0,0,.25)' });
+    var H = Math.ceil(small ? legY + leg.height + 8 : Math.max(side, legY + leg.height + 6));
+    var root = svgRoot(W, H, 'Figure 4: UMAP of ' + fmtInt(f.n_total) + ' MAGs coloured by ' + mode);
+    var dom = K.LAYOUT.grid.domain;
+    var sx = function (x) { return plotX + (x + dom) / (2 * dom) * plotW; };
+    var sy = function (y) { return plotY + (dom - y) / (2 * dom) * plotH; };
+    root.appendChild(rect(plotX, plotY, plotW, plotH, { fill: '#fbfcfc', stroke: '#d5dcdc', 'stroke-width': 0.8 }));
+    [-20, -10, 0, 10, 20].forEach(function (t) {
+      root.appendChild(line(sx(t), plotY, sx(t), plotY + plotH, { stroke: '#e6ebeb', 'stroke-width': 0.6 }));
+      root.appendChild(line(plotX, sy(t), plotX + plotW, sy(t), { stroke: '#e6ebeb', 'stroke-width': 0.6 }));
+      root.appendChild(txt(sx(t), plotY + plotH + 11, String(t), { 'font-size': small ? 7 : 7.6, 'text-anchor': 'middle', fill: C.muted }));
+      root.appendChild(txt(plotX - 5, sy(t) + 2.6, String(t), { 'font-size': small ? 7 : 7.6, 'text-anchor': 'end', fill: C.muted }));
+    });
+    root.appendChild(txt(plotX + plotW / 2, plotY + plotH + 22, 'UMAP-1', { 'font-size': small ? 7.6 : 8.2, 'text-anchor': 'middle', fill: C.muted }));
+    root.appendChild(txt(plotX - 22, plotY + plotH / 2, 'UMAP-2', { 'font-size': small ? 7.6 : 8.2, 'text-anchor': 'middle', fill: C.muted, transform: 'rotate(-90 ' + (plotX - 22) + ' ' + (plotY + plotH / 2) + ')' }));
+    root.appendChild(txt(12, 10, 'N = ' + fmtInt(f.n_total) + ' MAGs · colour: ' + mode + ' · composition_cluster ≠ species cluster · not abundance', { 'font-size': small ? 6.9 : 7.8, fill: C.muted }));
+    var pts = f.points;
+    var r = small ? 1.05 : 1.35;
+    var catById = {};
+    cats.cats.forEach(function (c, i) { catById[i] = c; });
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      var ci = p[cats.idx];
+      var cat = catById[ci];
+      var row = f.rows[i];
+      var dimmed = sel && ((sel.kind === 'cat' && sel.mode === mode && sel.id !== (cat ? cat.id : '')) || (sel.kind === 'genome' && sel.id !== row.id));
+      root.appendChild(circle(+sx(p[0]).toFixed(2), +sy(p[1]).toFixed(2), r, {
+        fill: cat ? cat.color : '#999999',
+        'fill-opacity': dimmed ? 0.12 : 0.78,
+        stroke: 'none'
+      }));
+    }
+    var overlay = rect(plotX, plotY, plotW, plotH, { fill: 'transparent' });
+    overlay.style.cursor = 'crosshair';
+    root.appendChild(overlay);
+    var hl = null;
+    function nearest(ev) {
+      var rc = root.getBoundingClientRect();
+      var x = (ev.clientX - rc.left) / rc.width * W;
+      var y = (ev.clientY - rc.top) / rc.height * H;
+      if (x < plotX || x > plotX + plotW || y < plotY || y > plotY + plotH) return -1;
+      var dx = (x - plotX) / plotW * 2 * dom - dom;
+      var dy = dom - (y - plotY) / plotH * 2 * dom;
+      var best = -1, bd = 0.45 * 0.45;
+      for (var q = 0; q < pts.length; q++) {
+        var pp = pts[q];
+        var dd = (pp[0] - dx) * (pp[0] - dx) + (pp[1] - dy) * (pp[1] - dy);
+        if (dd < bd) { bd = dd; best = q; }
+      }
+      return best;
+    }
+    overlay.addEventListener('mousemove', function (ev) {
+      var idx = nearest(ev);
+      if (idx < 0) { TIP.hide(); if (hl) { hl.remove(); hl = null; } return; }
+      var p = pts[idx], rw = f.rows[idx];
+      TIP.show('<div class="tt">' + esc(rw.id) + '</div>' +
+        tipRow('composition_cluster', esc(rw.cl)) +
+        tipRow('polar_class', esc(rw.po || '（無標籤）')) +
+        tipRow('habitat_class', esc(rw.ha || '（無標籤）')) +
+        tipRow('quality_tier', esc(rw.ti)) +
+        tipRow('UMAP', rw.x + ', ' + rw.y) +
+        tipRow('genome size', rw.bp === null ? '—' : (rw.bp / 1e6).toFixed(2) + ' Mb') +
+        tipRow('GC', rw.gc === null ? '—' : fmtPct(rw.gc, 2)) +
+        '<div class="tf">每點 1 個 MAG；N = ' + fmtInt(f.n_total) + '；點擊可篩選此 MAG（無 CI；2D 投影非證據）</div>', ev);
+      if (hl) hl.remove();
+      hl = circle(+sx(p[0]).toFixed(2), +sy(p[1]).toFixed(2), small ? 4 : 4.6, { fill: 'none', stroke: C.ink, 'stroke-width': 1.2, 'pointer-events': 'none' });
+      root.appendChild(hl);
+    });
+    overlay.addEventListener('mouseleave', function () { TIP.hide(); if (hl) { hl.remove(); hl = null; } });
+    overlay.addEventListener('click', function (ev) {
+      var idx = nearest(ev);
+      if (idx >= 0 && opt.onSelect) opt.onSelect('genome', f.rows[idx].id);
+    });
+    leg.nodes.forEach(function (n) { root.appendChild(n); });
+    return { svg: root, H: H };
+  }
+
+  // ── 圖 6：cycles 氣泡＋重點模組箱形 ────────────────────────────────────
+  function renderFig6(W, opt) {
+    opt = opt || {};
+    var f = D.fig6;
+    var small = W < 560;
+    var nMod = small ? 8 : 15;
+    var mods = f.top_modules.slice(0, nMod);
+    var groups = f.groups;
+    var bubbleMap = {};
+    f.bubbles.forEach(function (b) { bubbleMap[b.module + '|' + b.group] = b; });
+    var M = { l: small ? 66 : 82, r: 14, t: 26 };
+    var plotX = M.l, plotW = W - M.l - M.r;
+    var rowH = small ? 32 : 36;
+    var topH = groups.length * rowH;
+    var cellW = plotW / mods.length;
+    var nmax = Math.max.apply(null, f.bubbles.map(function (b) { return b.n_ko; }));
+    var rmax = small ? 11 : 14.5;
+    var topBottom = M.t + topH;
+    var labelBottom = topBottom + (small ? 54 : 62);
+    var legsY = labelBottom + 6;
+    var boxTitleY = legsY + 44;
+    var boxMods = small
+      ? f.boxplots.filter(function (b) { return b.module === f.key_modules[0].id || b.module === f.key_modules[1].id; })
+      : f.boxplots;
+    var boxModIds = small
+      ? f.key_modules.slice(0, 2).map(function (k) { return k.id; })
+      : f.key_modules.map(function (k) { return k.id; });
+    var boxH = small ? 120 : 138;
+    var boxTop = boxTitleY + 12;
+    var H = Math.ceil(boxTop + boxH + 54);
+    var root = svgRoot(W, H, 'Figure 6: cycles module completeness (' + f.n_genomes + ' genomes, ' + f.n_modules + ' modules)');
+    root.appendChild(txt(12, 11, 'N = ' + f.n_genomes + ' genomes · ' + f.n_modules + ' modules (C 43 / N 6 / S 3; P: NO_DATA) · KO-based, not official METABOLIC score', { 'font-size': small ? 6.8 : 7.8, fill: C.muted }));
+    groups.forEach(function (g, gi) {
+      var cy = M.t + gi * rowH + rowH / 2;
+      root.appendChild(txt(M.l - 8, cy - 1, g.label.replace(/（.*?）/, '') || 'unlabelled', { 'font-size': small ? 7.4 : 8.4, 'text-anchor': 'end', 'font-weight': 600 }));
+      root.appendChild(txt(M.l - 8, cy + 9, 'n=' + fmtInt(g.n), { 'font-size': small ? 6.6 : 7.4, 'text-anchor': 'end', fill: C.muted, 'font-family': FONT_MONO }));
+      root.appendChild(line(plotX, M.t + (gi + 1) * rowH, plotX + plotW, M.t + (gi + 1) * rowH, { stroke: '#e6ebeb', 'stroke-width': 0.6 }));
+    });
+    var gSel = opt.selected || null;
+    mods.forEach(function (mid, mi) {
+      var cx = plotX + (mi + 0.5) * cellW;
+      root.appendChild(line(cx, M.t, cx, topBottom, { stroke: '#f0f3f3', 'stroke-width': 0.6 }));
+      groups.forEach(function (g, gi) {
+        var b = bubbleMap[mid + '|' + g.id];
+        var cy = M.t + gi * rowH + rowH / 2;
+        if (!b || b.n_ko === 0) {
+          var x = small ? 3 : 3.6;
+          var mark = line(cx - x, cy - x, cx + x, cy + x, { stroke: '#b6c0c0', 'stroke-width': 0.9 });
+          root.appendChild(mark);
+          bindTip(mark, function () {
+            return '<div class="tt">' + esc(mid) + ' · ' + esc(g.label) + '</div>' + tipRow('有 KO 基因體', '0 / ' + (b ? b.n_group : g.n)) + '<div class="tf">n_ko=0 → 畫 ×，不補比例</div>';
+          });
+          return;
+        }
+        var r = Math.max(2.2, rmax * Math.sqrt(b.n_ko / nmax));
+        var fill = K.viridis(b.mean / 100);
+        var dim6 = gSel && ((gSel.module && gSel.module !== mid) || (gSel.group !== undefined && gSel.group !== g.id));
+        var c = circle(+cx.toFixed(2), +cy.toFixed(2), +r.toFixed(2), { fill: fill, stroke: 'rgba(11,27,36,.35)', 'stroke-width': 0.6, 'fill-opacity': dim6 ? 0.18 : 1 });
+        root.appendChild(c);
+        if (r >= (small ? 6.4 : 7.5)) {
+          root.appendChild(txt(cx, cy + 2.6, String(b.n_ko), { 'font-size': small ? 6.2 : 7.2, 'text-anchor': 'middle', fill: K.textOn(fill), 'font-family': FONT_MONO, 'pointer-events': 'none' }));
+        }
+        bindTip(c, function () {
+          return '<div class="tt">' + esc(mid) + ' · ' + esc((f.module_names[mid] || '').slice(0, 70)) + '</div>' +
+            tipRow('極區分組', esc(g.label) + '（' + b.n_ko + ' / ' + b.n_group + ' 有 KO）') +
+            tipRow('平均完整度（95% CI）', fmtPct(b.mean) + '（' + fmtPct(b.ci_low) + '–' + fmtPct(b.ci_high) + '）') +
+            '<div class="tf">圓面積 ∝ n_ko；mean bootstrap 1,000×（seed 20261222）；點擊篩選該分組有 KO 的基因體</div>';
+        });
+        if (opt.onSelect) {
+          c.style.cursor = 'pointer';
+          c.addEventListener('click', function () { opt.onSelect(mid, g.id, 'bubble'); });
+        }
+      });
+      root.appendChild(txt(cx, topBottom + 10, mid, { 'font-size': small ? 6.8 : 7.8, 'text-anchor': 'end', transform: 'rotate(-42 ' + cx + ' ' + (topBottom + 10) + ')', 'font-family': FONT_MONO, fill: C.ink2 }));
+    });
+    root.appendChild(line(plotX, topBottom, plotX + plotW, topBottom, { stroke: C.ink, 'stroke-width': 0.8 }));
+    // size legend
+    var ly = legsY + 8, lx = 14;
+    root.appendChild(txt(lx, ly - 5, 'n_ko (genomes with KO)', { 'font-size': small ? 6.9 : 7.6, fill: C.muted }));
+    [[10, '10'], [100, '100'], [nmax, String(Math.round(nmax))]].forEach(function (s, i) {
+      var rr = Math.max(2, rmax * Math.sqrt(s[0] / nmax));
+      root.appendChild(circle(lx + 12 + i * (small ? 44 : 56), ly + 9, rr, { fill: '#dfe5e5', stroke: 'rgba(11,27,36,.35)', 'stroke-width': 0.6 }));
+      root.appendChild(txt(lx + 12 + i * (small ? 44 : 56) + 8, ly + 12, s[1], { 'font-size': small ? 6.8 : 7.4, fill: C.ink2 }));
+    });
+    var cbW = small ? 120 : 170, cbH = 8;
+    var cbX = W - cbW - 16, cbY = legsY - 2;
+    root.appendChild(txt(cbX, cbY - 4, 'mean completeness %', { 'font-size': small ? 6.9 : 7.6, fill: C.muted }));
+    for (var kb = 0; kb < 20; kb++) {
+      root.appendChild(rect(cbX + kb * cbW / 20, cbY, cbW / 20 + 0.3, cbH, { fill: K.viridis((kb + 0.5) / 20) }));
+    }
+    root.appendChild(rect(cbX, cbY, cbW, cbH, { fill: 'none', stroke: C.ink, 'stroke-width': 0.5 }));
+    root.appendChild(txt(cbX, cbY + cbH + 8, '0', { 'font-size': 7, fill: C.muted }));
+    root.appendChild(txt(cbX + cbW, cbY + cbH + 8, '100', { 'font-size': 7, fill: C.muted, 'text-anchor': 'end' }));
+    // boxplot panel
+    root.appendChild(line(12, boxTitleY - 12, W - 12, boxTitleY - 12, { stroke: '#d5dcdc', 'stroke-width': 0.8 }));
+    root.appendChild(txt(12, boxTitleY, small ? 'Key modules — completeness: box=IQR/median, whiskers 1.5×IQR; n<30 = points' : 'Key modules — completeness distribution per polar group (box: IQR & median; whiskers 1.5×IQR; n<30 = points)', { 'font-size': small ? 7.2 : 8.2, 'font-weight': 600 }));
+    var bx = 24, byTop = boxTop + 2, byH = boxH - 34;
+    root.appendChild(line(bx, byTop, bx, byTop + byH, { stroke: C.ink, 'stroke-width': 0.8 }));
+    [0, 25, 50, 75, 100].forEach(function (t) {
+      var yv = byTop + byH - t / 100 * byH;
+      root.appendChild(line(bx - 4, yv, bx, yv, { stroke: C.ink, 'stroke-width': 0.7 }));
+      root.appendChild(txt(bx - 6, yv + 2.6, String(t), { 'font-size': small ? 6.6 : 7.2, 'text-anchor': 'end', fill: C.muted }));
+    });
+    var plotL = bx + (small ? 22 : 26), plotR = W - 12;
+    var gW = (plotR - plotL) / boxModIds.length;
+    var gColors = f.groups.map(function (g) { return C.polar[g.id] || C.polar['']; });
+    boxModIds.forEach(function (mid, mi) {
+      var cx0 = plotL + mi * gW;
+      var inner = gW - (small ? 8 : 14);
+      var boxW = Math.max(4, Math.min(11, inner / (groups.length * 1.55)));
+      var slots = inner / groups.length;
+      root.appendChild(txt(cx0 + gW / 2, byTop + byH + 12, mid, { 'font-size': small ? 7.2 : 8.2, 'text-anchor': 'middle', 'font-family': FONT_MONO, 'font-weight': 600 }));
+      var mshort = (f.module_names[mid] || '').split('(')[0].trim();
+      root.appendChild(txt(cx0 + gW / 2, byTop + byH + 21, mshort.slice(0, small ? 17 : 28), { 'font-size': small ? 6.2 : 7, 'text-anchor': 'middle', fill: C.muted }));
+      groups.forEach(function (g, gi) {
+        var b = boxMods.find(function (x) { return x && x.module === mid && x.group === g.id; });
+        if (!b || !b.n) return;
+        var cx = cx0 + gi * slots + slots / 2;
+        var col = gColors[gi];
+        var sc = function (v) { return byTop + byH - Math.max(0, Math.min(100, v)) / 100 * byH; };
+        if (b.n < 30) {
+          (b.points || []).forEach(function (v, pi) {
+            var jx = cx + ((pi % 3) - 1) * Math.min(3.2, slots * 0.22);
+            root.appendChild(circle(jx, sc(v), small ? 1.8 : 2.1, { fill: col, 'fill-opacity': 0.85, stroke: 'rgba(0,0,0,.25)', 'stroke-width': 0.4 }));
+          });
+        } else {
+          root.appendChild(line(cx, sc(b.whisk_lo), cx, sc(b.q1), { stroke: col, 'stroke-width': 0.9 }));
+          root.appendChild(line(cx, sc(b.q3), cx, sc(b.whisk_hi), { stroke: col, 'stroke-width': 0.9 }));
+          root.appendChild(line(cx - boxW * 0.35, sc(b.whisk_lo), cx + boxW * 0.35, sc(b.whisk_lo), { stroke: col, 'stroke-width': 0.9 }));
+          root.appendChild(line(cx - boxW * 0.35, sc(b.whisk_hi), cx + boxW * 0.35, sc(b.whisk_hi), { stroke: col, 'stroke-width': 0.9 }));
+          root.appendChild(rect(cx - boxW / 2, sc(b.q3), boxW, Math.max(1, sc(b.q1) - sc(b.q3)), { fill: col, 'fill-opacity': 0.42, stroke: col, 'stroke-width': 0.8 }));
+          root.appendChild(line(cx - boxW / 2, sc(b.med), cx + boxW / 2, sc(b.med), { stroke: C.ink, 'stroke-width': 1.3 }));
+          (b.outliers || []).slice(0, 40).forEach(function (v) {
+            if (v > 0 && v < 100) root.appendChild(circle(cx, sc(v), 1.4, { fill: 'none', stroke: col, 'stroke-width': 0.7 }));
+          });
+        }
+        var dimB = gSel && ((gSel.module && gSel.module !== mid) || (gSel.group !== undefined && gSel.group !== g.id));
+        var hit = rect(cx - slots / 2, byTop, slots, byH, { fill: dimB ? 'rgba(238,241,241,.55)' : 'transparent' });
+        bindTip(hit, function () {
+          return '<div class="tt">' + esc(mid) + ' · ' + esc(g.label) + '</div>' + tipRow('n 基因體（有值）', fmtInt(b.n)) +
+            (b.n < 30
+              ? '<div class="tf">n<30：不畫箱形，逐點顯示（' + b.n + ' 點）</div>'
+              : (tipRow('中位數（IQR）', fmtPct(b.med) + '（' + fmtPct(b.q1) + '–' + fmtPct(b.q3) + '）') + tipRow('鬚（1.5×IQR）', fmtPct(b.whisk_lo) + ' – ' + fmtPct(b.whisk_hi)))) +
+            '<div class="tf">含 0（模組未檢出）之基因體；steps 空白者排除（不補 0）；點擊篩選</div>';
+        });
+        if (opt.onSelect) {
+          hit.style.cursor = 'pointer';
+          hit.addEventListener('click', function () { opt.onSelect(mid, g.id, 'box'); });
+        }
+        root.appendChild(hit);
+      });
+    });
+    var gl = legend(f.groups.map(function (g, i) { return { label: g.label + ' (' + g.n + ')', color: gColors[i] }; }), 14, boxTop + boxH + 4, W - 28, { size: small ? 7 : 7.6 });
+    gl.nodes.forEach(function (n) { root.appendChild(n); });
+    root.appendChild(txt(12, boxTop + boxH + 42, 'P cycle: NO_DATA (0 modules in catalogue; not drawn as 0)', { 'font-size': small ? 6.6 : 7.4, fill: C.warn }));
+    root.appendChild(txt(12, boxTop + boxH + 51, '0 blank rows excluded — public 子集 365 隻全部 ko_annotated=1（steps blank=0）', { 'font-size': small ? 6.6 : 7.4, fill: C.warn }));
+    return { svg: root, H: H };
+  }
+
+  // ── 頁面殼（mount / show / records / exports）──────────────────────────
+  var app = {
+    mounted: false,
+    state: { w: 180, g1: 'quality_tier', c4: 'polar' },
+    sel: { fig1: null, fig4: null, fig6: null },
+    mountedSvg: {},
+    perf: {}
+  };
+
+  var CARD_META = {
+    fig1: {
+      num: '圖 1 · Figure 1', title: '門組成堆疊長條（catalogue composition）',
+      sub: 'Phylum composition by group · 100% within group · N = 1,304 valid genomes'
+    },
+    fig4: {
+      num: '圖 4 · Figure 4', title: 'UMAP 著色圖（4,796 MAGs）',
+      sub: 'Whole-genome UMAP · colour by polar_class / composition_cluster / quality_tier / habitat_class'
+    },
+    fig6: {
+      num: '圖 6 · Figure 6', title: 'cycle 完整度氣泡圖＋重點模組箱形圖',
+      sub: 'C/N/P/S module completeness (KO-based; P = NO_DATA) · 365 genomes × 52 modules'
+    }
+  };
+
+  function buildDom() {
+    var host = $('chartsView');
+    if (!host) return;
+    var meta = D.meta;
+    var pv = D.provenance;
+    var swatches = C.phylum.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') +
+      '<i style="background:' + C.other + '"></i>';
+    var html = '' +
+      '<div class="charts-head">' +
+      '<div class="kicker">CHARTS · P0 核心三圖 · C0 共用基礎</div>' +
+      '<h1>圖表 P0 — 圖 1 堆疊長條／圖 4 UMAP 著色／圖 6 cycle 氣泡</h1>' +
+      '<p class="charts-redline"><b>MAG 目錄組成／功能潛力，非群落丰度</b> · 子集 N：cycles <b>365</b>／enzyme <b>171</b>／BGC <b>162</b> · 圖 1 N = 1,304（有效分類）· 圖 4 N = 4,796（store）· 圖 6 N = 365 · as-of ' + esc(meta.as_of) + ' · seed ' + meta.seed + ' · bootstrap ' + meta.bootstrap_reps + '× · 零外部資源</p>' +
+      '<div class="tok-row">' +
+      '<div class="tok"><span class="tok-k">調色盤 token（全站／論文圖同一套）</span><span class="swatches">' + swatches + '</span><span class="tok-note">Okabe-Ito 8＋Tol muted 2＋Other 灰；連續量 viridis；深底自動切黑白字</span></div>' +
+      '<div class="tok"><span class="tok-k">字級／版面 token</span><span class="tok-note">90 mm＝360 單位／180 mm＝720 單位（1 單位＝0.25 mm）；重排非縮放；SVG 文字保留 &lt;text&gt;、無外部字型</span></div>' +
+      '<div class="tok"><span class="tok-k">缺值三態</span><span class="tok-note">' + esc(K.nullTriadLegend()) + '</span></div>' +
+      '<div class="tok"><span class="tok-k">統計註記</span><span class="tok-note">比例＝multinomial bootstrap 1,000×（seed 20261222）；平均＝重抽觀測單位 1,000×；n&lt;30 只畫個別點、不給比例 CI；無 p 值、無星號、不做顯著性宣稱</span></div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="charts-toolbar">' +
+      '<span class="ctl-grp"><b>寬度</b> <button class="btn wbtn" type="button" data-w="180">雙欄 180 mm</button><button class="btn wbtn" type="button" data-w="90">單欄 90 mm</button></span>' +
+      '<span class="ctl-grp" id="chartOutName">—</span>' +
+      '<span class="ctl-grp" id="chartPerf">—</span>' +
+      '</div>' +
+      '<div id="chartCards">' + ['fig1', 'fig4', 'fig6'].map(function (fid) {
+        var m = CARD_META[fid];
+        var controls = fid === 'fig1'
+          ? '<label>分組 <select class="mini" id="ctl-fig1"><option value="quality_tier">quality_tier（mq / hq_comp）</option><option value="cohorts">cohorts（gcp_f4 / w1qc）</option></select></label>'
+          : fid === 'fig4'
+            ? '<label>著色 <select class="mini" id="ctl-fig4"><option value="polar">polar_class</option><option value="cluster">composition_cluster</option><option value="tier">quality_tier</option><option value="habitat">habitat_class</option></select></label>'
+            : '';
+        var btns = fid === 'fig1'
+          ? '<button class="btn" type="button" data-export="fig1:svg">SVG</button><button class="btn" type="button" data-export="fig1:csv">CSV</button><button class="btn" type="button" data-export="fig1:cap">caption .txt</button>'
+          : fid === 'fig4'
+            ? '<button class="btn" type="button" data-export="fig4:svg">SVG</button><button class="btn" type="button" data-export="fig4:csv">CSV</button><button class="btn" type="button" data-export="fig4:cap">caption .txt</button>'
+            : '<button class="btn" type="button" data-export="fig6:svg">SVG</button><button class="btn" type="button" data-export="fig6:csvBubble">CSV·bubble</button><button class="btn" type="button" data-export="fig6:csvBox">CSV·box</button><button class="btn" type="button" data-export="fig6:cap">caption .txt</button>';
+        return '<article class="chart-card" id="chartCard-' + fid + '" aria-label="' + esc(m.num + ' ' + m.title) + '">' +
+          '<div class="cc-head"><span class="cc-num">' + esc(m.num) + '</span><span class="cc-badge p0">P0</span>' +
+          '<h2>' + esc(m.title) + '</h2><span class="cc-sub">' + esc(m.sub) + '</span>' +
+          (controls ? '<span class="cc-ctl">' + controls + '</span>' : '') +
+          '<span class="cc-btns">' + btns + '</span></div>' +
+          '<div class="cc-meta" id="meta-' + fid + '"></div>' +
+          '<div class="chart-host" id="chartHost-' + fid + '"></div>' +
+          '<p class="chart-caption" id="cap-' + fid + '"></p>' +
+          '<div class="chart-records" id="rec-' + fid + '"></div>' +
+          '</article>';
+      }).join('') + '</div>' +
+      '<div class="charts-foot">' +
+      '<b>出處</b> analysis_set_v2.tsv sha256 ' + esc(pv.analysis_set_v2.sha256_8) + '… · composition_cluster.csv ' + esc(pv.composition_cluster.sha256_8) + '… · cycles_module_completeness.csv ' + esc(pv.cycles_module_completeness.sha256_8) + '… · as-of ' + esc(meta.as_of) + '；由 <code>pm-web-renderer --site</code> build 時自真資料檔實算。' +
+      '<br><b>紅線</b> 本頁所有圖為 MAG 目錄組成／功能潛力，非群落丰度；P cycle NO_DATA 不畫 0；steps 空白 104 列排除不補 0；n&lt;30 不估比例 CI；不做顯著性檢定。' +
+      '</div>';
+    host.innerHTML = html;
+
+    // controls
+    var s1 = $('ctl-fig1'), s4 = $('ctl-fig4');
+    s1.value = app.state.g1;
+    s4.value = app.state.c4;
+    s1.addEventListener('change', function () {
+      app.state.g1 = s1.value;
+      app.sel.fig1 = null;
+      writeChartsUrl();
+      renderAll();
+    });
+    s4.addEventListener('change', function () {
+      app.state.c4 = s4.value;
+      app.sel.fig4 = null;
+      writeChartsUrl();
+      renderAll();
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('.wbtn'), function (b) {
+      b.addEventListener('click', function () {
+        app.state.w = Number(b.dataset.w) === 90 ? 90 : 180;
+        writeChartsUrl();
+        renderAll();
+      });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-export]'), function (b) {
+      b.addEventListener('click', function () {
+        try { doExport(b.dataset.export); } catch (e) { toast('匯出失敗：' + e.message); }
+      });
+    });
+    app.mounted = true;
+  }
+
+  function toast(msg) {
+    if (global.__pmToast) { global.__pmToast(msg); return; }
+    var t = $('toast');
+    if (t) {
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(function () { t.classList.remove('show'); }, 2200);
+    }
+  }
+
+  function writeChartsUrl() {
+    var h = K.serializeChartsState(app.state);
+    try { history.replaceState(null, '', h); } catch (e) { /* file:// 下可能不可寫；狀態仍在記憶體 */ }
+    var hv = $('hashView');
+    if (hv) hv.textContent = h;
+  }
+
+  function currentBase(fig, slug) {
+    var mm = app.state.w === 90 ? '90mm' : '180mm';
+    return 'polar-m_' + fig + '_' + slug + '_' + mm;
+  }
+
+  function svgTitle(fig) {
+    if (fig === 'fig1') return 'Figure 1: phylum composition (catalogue composition, N=' + fmtInt(D.fig1.n_total) + ') — MAG 目錄組成，非群落丰度';
+    if (fig === 'fig4') return 'Figure 4: UMAP of ' + fmtInt(D.fig4.n_total) + ' MAGs coloured by ' + app.state.c4;
+    return 'Figure 6: cycles module completeness (' + D.fig6.n_genomes + ' genomes, ' + D.fig6.n_modules + ' modules; P NO_DATA)';
+  }
+
+  function exportPayload(kind) {
+    var parts = kind.split(':');
+    var fig = parts[0], what = parts[1];
+    if (fig === 'fig1') {
+      var csv1 = K.fig1Csv(D, app.state.g1);
+      var cap1 = K.fig1Caption(D, app.state.g1);
+      if (what === 'svg') return { name: currentBase('fig1', 'phylum-composition') + '.svg', text: sanitizeSvgForExport(app.mountedSvg.fig1, svgTitle('fig1'), svgDesc('fig1', 'N=1,304 valid genomes; groups=' + app.state.g1)), mime: 'image/svg+xml;charset=utf-8' };
+      if (what === 'csv') return { name: currentBase('fig1', 'phylum-composition') + '.csv', text: K.toCSVWithBom(csv1.header, csv1.rows), mime: 'text/csv;charset=utf-8' };
+      return { name: currentBase('fig1', 'phylum-composition') + '.caption.txt', text: cap1, mime: 'text/plain;charset=utf-8' };
+    }
+    if (fig === 'fig4') {
+      var csv4 = K.fig4Csv(D);
+      var cap4 = K.fig4Caption(D, app.state.c4);
+      if (what === 'svg') return { name: currentBase('fig4', 'umap-colour') + '.svg', text: sanitizeSvgForExport(app.mountedSvg.fig4, svgTitle('fig4'), svgDesc('fig4', '4,796 MAGs; colour=' + app.state.c4)), mime: 'image/svg+xml;charset=utf-8' };
+      if (what === 'csv') return { name: currentBase('fig4', 'umap-colour') + '.csv', text: K.toCSVWithBom(csv4.header, csv4.rows), mime: 'text/csv;charset=utf-8' };
+      return { name: currentBase('fig4', 'umap-colour') + '.caption.txt', text: cap4, mime: 'text/plain;charset=utf-8' };
+    }
+    var cap6 = K.fig6Caption(D);
+    if (what === 'svg') return { name: currentBase('fig6', 'cycles-completeness') + '.svg', text: sanitizeSvgForExport(app.mountedSvg.fig6, svgTitle('fig6'), svgDesc('fig6', '365 genomes x 52 modules; P NO_DATA; 0 blank rows excluded')), mime: 'image/svg+xml;charset=utf-8' };
+    if (what === 'csvBubble') {
+      var b = K.fig6CsvBubbles(D);
+      return { name: currentBase('fig6', 'cycles-bubbles') + '.csv', text: K.toCSVWithBom(b.header, b.rows), mime: 'text/csv;charset=utf-8' };
+    }
+    if (what === 'csvBox') {
+      var bx = K.fig6CsvBox(D);
+      return { name: currentBase('fig6', 'cycles-boxplots') + '.csv', text: K.toCSVWithBom(bx.header, bx.rows), mime: 'text/csv;charset=utf-8' };
+    }
+    return { name: currentBase('fig6', 'cycles-completeness') + '.caption.txt', text: cap6, mime: 'text/plain;charset=utf-8' };
+  }
+
+  function doExport(kind) {
+    var p = exportPayload(kind);
+    downloadText(p.name, p.text, p.mime);
+  }
+
+  // ── records panels（點圖上標記 → 篩選表）──────────────────────────────
+  function recordsHtml(headers, rows, total, filterText, extraHtml) {
+    var shown = rows.slice(0, 150);
+    var head = '<div class="rec-head"><b>記錄表</b>' +
+      (filterText ? '<span class="rec-filter">篩選：' + filterText + '</span>' : '<span class="rec-filter">未篩選（點圖上標記可篩選）</span>') +
+      '<span class="rec-count">顯示 ' + shown.length.toLocaleString('en-US') + ' / ' + total.toLocaleString('en-US') + ' 列</span>' +
+      (filterText ? '<button class="btn rec-clear" type="button">清除篩選</button>' : '') +
+      (extraHtml || '') + '</div>';
+    if (!rows.length) return head + '<div class="rec-empty">沒有符合篩選的列（不放替代列）。</div>';
+    var th = headers.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('');
+    var tr = shown.map(function (r) {
+      return '<tr>' + r.map(function (c) { return '<td>' + (c === null || c === undefined || c === '' ? '<span class="null">NULL</span>' : esc(c)) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    return head + '<div class="rec-wrap"><table class="rec-table"><thead><tr>' + th + '</tr></thead><tbody>' + tr + '</tbody></table></div>';
+  }
+
+  function fig1Records() {
+    var f = D.fig1;
+    var axis = app.state.g1;
+    var sel = app.sel.fig1;
+    var groups = (f.groups[axis] || []).filter(function (g) { return g.n > 0; });
+    var idx = -1;
+    if (sel && sel.group) {
+      idx = groups.map(function (g) { return g.id; }).indexOf(sel.group);
+    }
+    var catIdx = sel && sel.cat !== undefined && sel.cat !== null ? sel.cat : -1;
+    var rows = [];
+    f.records.forEach(function (r) {
+      if (catIdx >= 0 && r[1] !== catIdx) return;
+      if (sel && sel.group) {
+        if (axis === 'quality_tier' ? r[2] !== idx : r[3] !== idx) return;
+      }
+      var tierName = r[2] === 0 ? 'mq' : (r[2] === 1 ? 'hq_comp' : '');
+      var cohName = r[3] === 0 ? 'gcp_f4' : (r[3] === 1 ? 'w1qc' : '');
+      rows.push([r[0], f.categories[r[1]], tierName, cohName, r[4], r[5]]);
+    });
+    var ft = '';
+    if (sel) {
+      var bits = [];
+      if (catIdx >= 0) bits.push('phylum = ' + f.categories[catIdx]);
+      if (sel.group) bits.push(axis + ' = ' + sel.group);
+      ft = bits.join(' ／ ');
+    }
+    return recordsHtml(['Genome', 'Phylum', 'quality_tier', 'cohorts', 'Completeness', 'Contamination'], rows, rows.length, ft, '');
+  }
+
+  function fig4Records() {
+    var f = D.fig4;
+    var sel = app.sel.fig4;
+    var modeField = { polar: 'po', cluster: 'cl', tier: 'ti', habitat: 'ha' };
+    var rows = [];
+    f.rows.forEach(function (r) {
+      if (sel && sel.kind === 'cat') {
+        if (sel.mode !== app.state.c4) return;
+        if (r[modeField[sel.mode]] !== sel.id) return;
+      } else if (sel && sel.kind === 'genome') {
+        if (r.id !== sel.id) return;
+      }
+      rows.push([r.id, r.cl, r.po, r.ha, r.ti, r.x, r.y, r.bp, r.gc, r.n50]);
+    });
+    var ft = '';
+    var extra = '';
+    if (sel) {
+      if (sel.kind === 'cat') {
+        ft = app.state.c4 + ' = ' + (sel.id === '' ? '（無標籤）' : sel.id);
+        var field = { polar: 'polar_class', cluster: 'composition_cluster', tier: 'quality_tier', habitat: 'habitat_class' }[sel.mode];
+        var cond = sel.id === '' ? (field + '~null~') : (field + '~eq~' + encodeURIComponent(sel.id));
+        extra = "<a class=\"btn rec-desk\" href='#/desk?v=1&m=genome_cluster&c=" + cond + "'>在查詢台開啟（genome_cluster）</a>";
+      } else {
+        ft = 'Genome = ' + sel.id;
+        extra = "<a class=\"btn rec-desk\" href='#/desk?v=1&m=genome_cluster&q=" + encodeURIComponent(sel.id) + "'>在查詢台開啟</a>";
+      }
+    }
+    return recordsHtml(['Genome', 'composition_cluster', 'polar_class', 'habitat_class', 'quality_tier', 'UMAP X', 'UMAP Y', 'Genome size (bp)', 'GC (%)', 'Scaffold N50 (bp)'], rows, rows.length, ft, extra);
+  }
+
+  function fig6Records() {
+    var f = D.fig6;
+    var sel = app.sel.fig6;
+    var rows = [];
+    var total = f.n_genomes;
+    var ft = '';
+    var rowIdx = [];
+    if (sel) {
+      var gi = -1;
+      f.groups.forEach(function (g, i) { if (g.id === sel.group) gi = i; });
+      if (sel.fromBox) {
+        var list = (f.box_mags || {})[sel.module + '|' + sel.group] || [];
+        rowIdx = list.slice();
+        ft = sel.module + ' × ' + (sel.group === '' ? '（無 polar_class）' : sel.group) + '（箱形有值基因體）';
+      } else {
+        var km = (f.ko_mags || {})[sel.module] || [];
+        rowIdx = km.filter(function (i) { return f.genome_rows[i][1] === gi; });
+        ft = sel.module + ' × ' + (sel.group === '' ? '（無 polar_class）' : sel.group) + '（有 KO ≥1 step）';
+      }
+      total = rowIdx.length;
+    } else {
+      rowIdx = f.genome_rows.map(function (_, i) { return i; });
+    }
+    var gnames = f.groups.map(function (g) { return g.label; });
+    rowIdx.forEach(function (i) {
+      var r = f.genome_rows[i];
+      rows.push([r[0], gnames[r[1]], r[2], r[3], r[4], r[5], r[6], r[7]]);
+    });
+    return recordsHtml(['Genome', 'polar_group', 'C %', 'N %', 'S %', 'C KO', 'N KO', 'S KO'], rows, total, ft, '');
+  }
+
+  function paintRecords() {
+    var h1 = $('rec-fig1'), h4 = $('rec-fig4'), h6 = $('rec-fig6');
+    if (!h1) return;
+    h1.innerHTML = fig1Records();
+    h4.innerHTML = fig4Records();
+    h6.innerHTML = fig6Records();
+    var bindClear = function (host, fid) {
+      var b = host.querySelector('.rec-clear');
+      if (b) b.addEventListener('click', function () {
+        app.sel[fid] = null;
+        renderAll();
+      });
+    };
+    bindClear(h1, 'fig1');
+    bindClear(h4, 'fig4');
+    bindClear(h6, 'fig6');
+  }
+
+  function updateHead() {
+    var meta = D.meta;
+    $('meta-fig1').textContent = 'N = ' + fmtInt(D.fig1.n_total) + ' valid genomes（分析集 ' + fmtInt(D.fig1.n_analysis_set) + '；字面 NULL ' + D.fig1.n_taxonomy_null_literal + ' 不計）· top 10 門＋Other（' + D.fig1.other_named_phyla.length + ' 門）· bootstrap 1,000×（seed ' + meta.seed + '）· 分組：' + app.state.g1;
+    $('meta-fig4').textContent = 'N = ' + fmtInt(D.fig4.n_total) + ' MAGs · UMAP-1 / UMAP-2 · 著色：' + app.state.c4 + ' · 每點 1 個 MAG · 無 CI（描述性散點）';
+    $('meta-fig6').textContent = fmtInt(D.fig6.n_rows) + ' 列 · ' + D.fig6.n_genomes + ' 基因體 · ' + D.fig6.n_modules + ' 模組（C 43/N 6/S 3；P NO_DATA）· 空白 ' + D.fig6.n_rows_blank_completeness + ' 列（' + D.fig6.n_genomes_blank_completeness + ' 隻）不補 0 · 非 METABOLIC 官方分數';
+    $('cap-fig1').textContent = K.fig1Caption(D, app.state.g1);
+    $('cap-fig4').textContent = K.fig4Caption(D, app.state.c4);
+    $('cap-fig6').textContent = K.fig6Caption(D);
+    Array.prototype.forEach.call(document.querySelectorAll('.wbtn'), function (b) {
+      var on = Number(b.dataset.w) === app.state.w;
+      b.classList.toggle('primary', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var out = $('chartOutName');
+    if (out) out.innerHTML = '<b>匯出檔名</b> ' + esc(currentBase('fig1', 'phylum-composition')) + '.{svg,csv}|caption.txt（SVG 寬 ' + app.state.w + ' mm）';
+  }
+
+  function renderAll() {
+    if (!D) return;
+    updateHead();
+    var W = app.state.w === 90 ? 360 : 720;
+    var t1 = performance.now();
+    var r1 = renderFig1(W, {
+      group: app.state.g1,
+      selected: app.sel.fig1,
+      onSelect: function (cat, groupId) {
+        var cur = app.sel.fig1;
+        if (cur && cur.cat === cat && cur.group === groupId) { app.sel.fig1 = null; }
+        else { app.sel.fig1 = { cat: cat === null ? undefined : cat, group: groupId }; }
+        renderAll();
+      }
+    });
+    var h1 = $('chartHost-fig1');
+    h1.innerHTML = '';
+    h1.appendChild(r1.svg);
+    app.mountedSvg.fig1 = r1.svg;
+    app.perf.fig1RenderMs = K.round(performance.now() - t1, 1);
+
+    var t4 = performance.now();
+    var r4 = renderFig4(W, {
+      colorBy: app.state.c4,
+      selected: app.sel.fig4,
+      onSelect: function (kind, id) {
+        var cur = app.sel.fig4;
+        if (kind === 'cat') {
+          if (cur && cur.kind === 'cat' && cur.id === id && cur.mode === app.state.c4) app.sel.fig4 = null;
+          else app.sel.fig4 = { kind: 'cat', mode: app.state.c4, id: id };
+        } else {
+          if (cur && cur.kind === 'genome' && cur.id === id) app.sel.fig4 = null;
+          else app.sel.fig4 = { kind: 'genome', id: id };
+        }
+        renderAll();
+      }
+    });
+    var h4 = $('chartHost-fig4');
+    h4.innerHTML = '';
+    h4.appendChild(r4.svg);
+    app.mountedSvg.fig4 = r4.svg;
+    app.perf.fig4RenderMs = K.round(performance.now() - t4, 1);
+
+    var t6 = performance.now();
+    var r6 = renderFig6(W, {
+      selected: app.sel.fig6,
+      onSelect: function (module, group, from) {
+        var cur = app.sel.fig6;
+        if (cur && cur.module === module && cur.group === group && cur.fromBox === (from === 'box')) app.sel.fig6 = null;
+        else app.sel.fig6 = { module: module, group: group, fromBox: from === 'box' };
+        renderAll();
+      }
+    });
+    var h6 = $('chartHost-fig6');
+    h6.innerHTML = '';
+    h6.appendChild(r6.svg);
+    app.mountedSvg.fig6 = r6.svg;
+    app.perf.fig6RenderMs = K.round(performance.now() - t6, 1);
+
+    paintRecords();
+    var pf = $('chartPerf');
+    if (pf) pf.textContent = '渲染 ms：圖 1 ' + app.perf.fig1RenderMs + '／圖 4 ' + app.perf.fig4RenderMs + '（4,796 點）／圖 6 ' + app.perf.fig6RenderMs + ' · 寬 ' + W + ' 單位＝' + (app.state.w === 90 ? '90' : '180') + ' mm';
+    writeChartsUrl();
+  }
+
+  function show(hash) {
+    if (!D) {
+      var host0 = $('chartsView');
+      if (host0) host0.innerHTML = '<div class="charts-empty">圖表資料分片 data/charts.js 未載入（不顯示替代資料）。請重跑 bash web/build.sh。</div>';
+      return;
+    }
+    if (!app.mounted) buildDom();
+    var st = K.parseChartsState(hash || '#/charts') || { w: 180, g1: 'quality_tier', c4: 'polar' };
+    app.state.w = st.w;
+    app.state.g1 = st.g1;
+    app.state.c4 = st.c4;
+    var s1 = $('ctl-fig1'), s4 = $('ctl-fig4');
+    if (s1) s1.value = app.state.g1;
+    if (s4) s4.value = app.state.c4;
+    if (app.perf.lastHash !== hash) { /* 由 hash 回放時保留篩選？一律重置（URL 只帶寬度/分組/著色） */ }
+    app.perf.lastHash = hash;
+    renderAll();
+  }
+
+  // 匯出文字（測試／驗收樣本用；不觸發下載）
+  function exportTexts() {
+    var out = {
+      width: app.state.w,
+      mm: app.state.w,
+      group1: app.state.g1,
+      color4: app.state.c4,
+      perf: {
+        fig1RenderMs: app.perf.fig1RenderMs,
+        fig4RenderMs: app.perf.fig4RenderMs,
+        fig6RenderMs: app.perf.fig6RenderMs
+      }
+    };
+    [['fig1', 'svg'], ['fig1', 'csv'], ['fig1', 'cap'],
+      ['fig4', 'svg'], ['fig4', 'csv'], ['fig4', 'cap'],
+      ['fig6', 'svg'], ['fig6', 'csvBubble'], ['fig6', 'csvBox'], ['fig6', 'cap']].forEach(function (pair) {
+      var p = exportPayload(pair[0] + ':' + pair[1]);
+      var bucket = out[pair[0]] || (out[pair[0]] = {});
+      bucket[pair[1]] = { name: p.name, text: p.text, bytes: p.text.length };
+    });
+    return out;
+  }
+
+  global.PMCharts = {
+    tokens: K,
+    data: D,
+    app: app,
+    show: show,
+    mount: function () { if (!app.mounted) buildDom(); },
+    renderAll: renderAll,
+    renderFig1: renderFig1,
+    renderFig4: renderFig4,
+    renderFig6: renderFig6,
+    exportPayload: exportPayload,
+    exportTexts: exportTexts,
+    sanitizeSvgForExport: sanitizeSvgForExport,
+    isChartsHash: function (h) { return /^#\/charts(\?|$)/.test(h || ''); }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* polar-m 整合站 P0 — SPA app（查詢台骨架 A ＋ 標本卡語彙 C）
+ * 資料來源：data/manifest.js（window.__PM_MANIFEST）、data/*.js（window.__PM_SHARD）、data/links.js（window.__PM_LINKS）
+ * 分片由 <script src> 載入；本檔不含 fetch/XHR/外部資源。
+ */
+(function () {
+  'use strict';
+  var T0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  var C = window.PMCore;
+  var MF = window.__PM_MANIFEST;
+  var SH = window.__PM_SHARD || {};
+  var LK = window.__PM_LINKS || {};
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = C.esc;
+  var isNullish = C.isNullish;
+
+  var MODS = {};
+  var AUX = {};
+  var IDX = {};
+  var SEARCH_INDEX = { entries: [] };
+  var S = { mod: 'sample_search', kw: '', conds: [], joins: [], sort: null, sel: null, rows: [], hideZero: true, lastMs: 0 };
+  var PERF = { readyMs: null, indexMs: null, firstRenderMs: null };
+  var ROW_H = 30;
+  var colW = [];
+  var FILTER_EXCLUDE = /^(source_url|polar_rules_json|gtdb_taxonomy|how_to|example_query|terms|caveats|source)$/;
+
+  function fatal(msg) {
+    var pre = document.createElement('pre');
+    pre.className = 'fatal';
+    pre.textContent = msg;
+    document.body.appendChild(pre);
+  }
+
+  /* ---------- registry（manifest 驅動；欄位/標籤/切片全來自 data/manifest.js） ---------- */
+  function buildRegistry() {
+    if (!MF || !MF.modules) throw new Error('data/manifest.js 未載入（缺少 window.__PM_MANIFEST）');
+    var missing = [];
+    MF.modules.forEach(function (m) {
+      var d = SH[m.shard];
+      if (!d) { missing.push(m.shard); return; }
+      MODS[m.id] = Object.assign({}, m, { data: d, keyIdx: C.colIndex(d.cols, m.key) });
+    });
+    if (missing.length) throw new Error('缺少資料分片：data/' + missing.join('.js、data/') + '.js（分片未載入，不顯示替代資料）');
+    (MF.module_order || []).forEach(function (id) { if (!MODS[id]) throw new Error('module_order 指到不存在的模組：' + id); });
+    ['cycles_catalog', 'enzyme', 'bgc'].forEach(function (k) {
+      if (SH[k]) AUX[k] = SH[k];
+    });
+  }
+
+  function buildIndexes() {
+    var l2 = MODS.genome_overview.data;
+    IDX.l2byMag = new Map();
+    IDX.l2bySample = new Map();
+    var magI = C.colIndex(l2.cols, 'mag_id'), samI = C.colIndex(l2.cols, 'sample_id');
+    l2.rows.forEach(function (r, i) {
+      IDX.l2byMag.set(r[magI], { row: r, i: i });
+      if (!IDX.l2bySample.has(r[samI])) IDX.l2bySample.set(r[samI], { row: r, i: i });
+    });
+    var l1 = MODS.sample_search.data;
+    IDX.l1bySample = new Map();
+    var s1 = C.colIndex(l1.cols, 'sample_id');
+    l1.rows.forEach(function (r, i) { if (!IDX.l1bySample.has(r[s1])) IDX.l1bySample.set(r[s1], { row: r, i: i }); });
+    var cl = MODS.genome_cluster.data;
+    IDX.clByMag = new Map();
+    var cm = C.colIndex(cl.cols, 'mag_id');
+    cl.rows.forEach(function (r, i) { IDX.clByMag.set(r[cm], { row: r, i: i }); });
+    var cy = MODS.cycles.data;
+    IDX.cyByMag = new Map();
+    var ym = C.colIndex(cy.cols, 'mag_id');
+    cy.rows.forEach(function (r) { if (!IDX.cyByMag.has(r[ym])) IDX.cyByMag.set(r[ym], []); IDX.cyByMag.get(r[ym]).push(r); });
+    IDX.enByGenome = new Map();
+    if (AUX.enzyme) {
+      var ek = C.colIndex(AUX.enzyme.cols, 'genome');
+      AUX.enzyme.rows.forEach(function (r) { IDX.enByGenome.set(r[ek], r); });
+    }
+    IDX.bgByGenome = new Map();
+    if (AUX.bgc) {
+      var bk = C.colIndex(AUX.bgc.cols, 'genome');
+      AUX.bgc.rows.forEach(function (r) { IDX.bgByGenome.set(r[bk], r); });
+    }
+  }
+
+  /* ---------- helpers ---------- */
+  function rowObj(M, row) {
+    var o = {};
+    M.data.cols.forEach(function (c, i) { o[c.k] = row[i]; });
+    return o;
+  }
+  function colOf(M, key) { return C.colIndex(M.data.cols, key); }
+  function activeSearchCols(M) {
+    var out = [];
+    M.data.cols.forEach(function (c, i) {
+      if (c.miss) return;
+      if (FILTER_EXCLUDE.test(c.k)) return;
+      out.push(i);
+    });
+    return out;
+  }
+  function zeroCoverageCols(M) {
+    return M.data.cols.map(function (c, i) { return { c: c, i: i }; }).filter(function (x) { return x.c.n === 0 && !x.c.miss; });
+  }
+  function activeColIdx() {
+    var M = MODS[S.mod], out = [];
+    M.data.cols.forEach(function (c, i) {
+      if (S.hideZero && c.n === 0 && !c.miss) return;
+      out.push(i);
+    });
+    return out;
+  }
+  function colWidth(c) {
+    if (c.k === 'gtdb_taxonomy') return 360;
+    if (c.k === 'source_url') return 240;
+    if (c.k === 'how_to' || c.k === 'example_query' || c.k === 'score_method') return 420;
+    if (c.k === 'polar_rules_json') return 160;
+    if (c.k === 'geo_loc_name') return 230;
+    if (c.k === 'top') return 300;
+    if (c.num) return 96;
+    if (/^(sample_id|mag_id|genome)$/.test(c.k)) return 176;
+    return Math.max(96, Math.min(200, (String(c.label).length * 12) + 26));
+  }
+
+  /* ---------- module rail / chrome ---------- */
+  function renderRail() {
+    var rail = $('moduleRail');
+    var order = MF.module_order;
+    rail.innerHTML = '<div class="aside-h">Modules · 六模組</div>' + order.map(function (id) {
+      var M = MODS[id], n = M.data.rows.length;
+      return '<button class="mod' + (id === S.mod ? ' active' : '') + '" data-mod="' + esc(id) + '" type="button">' +
+        '<span class="oc">' + esc(M.oc) + '</span><span class="mt">' + esc(M.title) + '</span>' +
+        '<span class="ms"><b>' + n.toLocaleString('en-US') + '</b> 列' + (M.id === 'metatranscriptome' ? '（head:300 切片）' : (M.render_kind === 'cycle' ? '（聚合）' : '')) + '</span></button>';
+        }).join('') +
+        '<button class="mod charts-entry" type="button" data-charts="1">' +
+        '<span class="oc">FIG</span><span class="mt">圖表 P0 · 三張核心圖</span>' +
+        '<span class="ms"><b>1,304 ／ 4,796 ／ 365</b> 圖 1 堆疊長條／圖 4 UMAP／圖 6 cycles</span></button>' +
+        '<details class="aside-foot"><summary style="cursor:pointer;color:var(--ink2);font-weight:600;letter-spacing:.08em">模組契約與資料指紋</summary>' +
+      'modules/*.toml → contracts/views/*.sql → 離線整合站（build 由 web/renderer --site 產生）<br>' +
+      'render_kind：' + order.map(function (id) { return esc(MODS[id].render_kind); }).join(' / ') + '<br><br><b>資料指紋（sha256 前 12）</b><br>' +
+      (MF.sources || []).map(function (s) { return esc(s.id) + ' ' + esc(String(s.sha256).slice(0, 12)) + '… · ' + Number(s.rows).toLocaleString('en-US') + ' 列'; }).join('<br>') +
+      '<br><br><b>as-of</b> ' + esc(MF.as_of || '—') + '<br><b>generated</b> ' + esc(MF.generated_at || '—') +
+      '</details>';
+    rail.querySelectorAll('button[data-mod]').forEach(function (b) { b.addEventListener('click', function () { setModule(b.dataset.mod); }); });
+    var ce = rail.querySelector('button[data-charts]');
+    if (ce) ce.addEventListener('click', function () { location.hash = '#/charts'; });
+    var mm = $('mobMods');
+    mm.innerHTML = order.map(function (id) {
+      var M = MODS[id];
+      return '<button type="button" data-mod="' + esc(id) + '" class="' + (id === S.mod ? 'active' : '') + '">' + esc(M.oc) + ' ' + esc(M.title.split('（')[0]) + '</button>';
+    }).join('') + '<button type="button" data-charts="1" class="' + (document.body.classList.contains('charts-mode') ? 'active' : '') + '">FIG 圖表 P0</button>';
+    mm.querySelectorAll('button[data-mod]').forEach(function (b) { b.addEventListener('click', function () { setModule(b.dataset.mod); }); });
+    var mc = mm.querySelector('button[data-charts]');
+    if (mc) mc.addEventListener('click', function () { location.hash = '#/charts'; });
+  }
+
+  function renderModuleChrome() {
+    var M = MODS[S.mod];
+    $('mTitle').innerHTML = esc(M.title) + '<span class="rk">render_kind=' + esc(M.render_kind) + '</span>';
+    $('mDesc').textContent = M.description || '';
+    var st = M.store || {};
+    $('mProv').innerHTML = 'store <b>' + esc(M.store_table) + '</b><br>' + esc(M.source_view) + '（view ' + esc((M.view && M.view.status) || '—') + '）<br>' +
+      esc(String(st.sha256 || '').slice(0, 16)) + '… · ' + Number(M.rows).toLocaleString('en-US') + ' 列 · 切片 ' + esc(M.slice);
+    $('dataFoot').textContent = (MF.sources || []).map(function (s) { return s.id + ' ' + String(s.sha256).slice(0, 8); }).join(' / ') + ' · as-of ' + (MF.as_of || '—') + ' · 分片 ' + MF.shard_count + ' 個（data/*.js）';
+    var kindTxt = { table: '表格視圖', cluster: 'UMAP＋Sankey 視圖', cycle: 'cycle tiles 視圖' }[M.render_kind] || M.render_kind;
+    $('statKind').textContent = '視圖：' + kindTxt;
+  }
+
+  /* ---------- query builder ---------- */
+  function renderKwChip() {
+    var el = $('kwchip');
+    el.innerHTML = S.kw ? '<span class="kwchip">關鍵字：' + esc(S.kw) + '<button type="button" id="kwx" aria-label="清除關鍵字">✕</button></span>' : '';
+    var x = $('kwx');
+    if (x) x.addEventListener('click', function () { S.kw = ''; $('gsearch').value = ''; S.sel = null; renderAll(); });
+  }
+  function renderCondBlock() {
+    var M = MODS[S.mod], cols = M.data.cols, wrap = $('conds');
+    wrap.innerHTML = S.conds.map(function (c, i) {
+      var opts = cols.map(function (col) {
+        return '<option value="' + esc(col.k) + '"' + (col.k === c.field ? ' selected' : '') + '>' + esc(col.label) + (col.miss ? '（缺欄）' : '') + '</option>';
+      }).join('');
+      var join = i > 0 ? '<select class="j" data-i="' + i + '" aria-label="與上一條合併"><option value="AND"' + ((S.joins[i] || 'AND') === 'AND' ? ' selected' : '') + '>AND</option><option value="OR"' + (S.joins[i] === 'OR' ? ' selected' : '') + '>OR</option></select>' : '<span style="width:54px"></span>';
+      var ops = [['contains', '包含'], ['eq', '='], ['neq', '≠'], ['gte', '≥'], ['lte', '≤'], ['has', '有值'], ['null', '無值']].map(function (p) {
+        return '<option value="' + p[0] + '"' + (c.op === p[0] ? ' selected' : '') + '>' + p[1] + '</option>';
+      }).join('');
+      var noVal = c.op === 'has' || c.op === 'null';
+      return '<div class="condrow" data-i="' + i + '">' + join +
+        '<select class="f" data-i="' + i + '" aria-label="欄位">' + opts + '</select>' +
+        '<select class="op" data-i="' + i + '" aria-label="運算子">' + ops + '</select>' +
+        (noVal ? '' : '<input class="v" data-i="' + i + '" value="' + esc(c.val || '') + '" placeholder="值（例：arctic / 60）" aria-label="值">') +
+        '<button class="del" data-i="' + i + '" type="button" aria-label="刪除條件"' + (S.conds.length <= 1 ? ' disabled' : '') + '>×</button></div>';
+    }).join('');
+    wrap.querySelectorAll('select.f').forEach(function (s) { s.addEventListener('change', function () { S.conds[+s.dataset.i].field = s.value; S.sel = null; renderAll(); }); });
+    wrap.querySelectorAll('select.op').forEach(function (s) { s.addEventListener('change', function () { S.conds[+s.dataset.i].op = s.value; S.sel = null; renderAll(); }); });
+    wrap.querySelectorAll('select.j').forEach(function (s) { s.addEventListener('change', function () { S.joins[+s.dataset.i] = s.value; S.sel = null; runQuery(); }); });
+    wrap.querySelectorAll('input.v').forEach(function (inp) {
+      inp.addEventListener('input', function () { S.conds[+inp.dataset.i].val = inp.value; S.sel = null; scheduleQuery(); });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { S.conds[+inp.dataset.i].val = inp.value; runQuery(); } });
+    });
+    wrap.querySelectorAll('button.del').forEach(function (b) {
+      b.addEventListener('click', function () { S.conds.splice(+b.dataset.i, 1); S.joins.splice(+b.dataset.i, 1); S.sel = null; renderAll(); });
+    });
+  }
+  var qtimer = null;
+  function scheduleQuery() { clearTimeout(qtimer); qtimer = setTimeout(function () { runQuery(); }, 80); }
+
+  function computeRows() {
+    var M = MODS[S.mod], d = M.data;
+    var active = [];
+    S.conds.forEach(function (c, i) {
+      var ci = C.colIndex(d.cols, c.field);
+      if (ci < 0) return;
+      active.push({ ci: ci, op: c.op, val: c.val, join: i === 0 ? '' : (S.joins[i] || 'AND') });
+    });
+    var res = C.filterIndices(d, S.kw, activeSearchCols(M), active);
+    var inds = res.indices;
+    if (S.sort && typeof S.sort.ci === 'number' && S.sort.ci >= 0) {
+      var col = d.cols[S.sort.ci];
+      inds = C.sortIndices(d, inds, S.sort.ci, S.sort.dir, !!(col && col.num));
+    }
+    S.rows = inds;
+    S.lastMs = res.ms;
+  }
+
+  /* ---------- rendering: header / body / status ---------- */
+  function syncColButton() {
+    var btn = $('btnCols'), z = zeroCoverageCols(MODS[S.mod]).length;
+    btn.textContent = S.hideZero ? '顯示 0% 覆蓋欄（' + z + '）' : '收起 0% 覆蓋欄';
+    btn.title = zeroCoverageCols(MODS[S.mod]).map(function (x) { return x.c.label; }).join('、');
+    btn.disabled = z === 0 && S.hideZero;
+  }
+  function updateStatus() {
+    var M = MODS[S.mod], filtered = S.rows.length, total = M.data.rows.length;
+    $('statCount').innerHTML = '顯示 <b>' + filtered.toLocaleString('en-US') + '</b> / ' + total.toLocaleString('en-US') + ' 列' + (S.kw ? '（關鍵字' + (C.effectiveConds(S).length ? '＋條件' : '') + '）' : '');
+    $('statTime').innerHTML = '篩選 <b class="ms">' + Number(S.lastMs || 0).toFixed(1) + ' ms</b>';
+    $('statSort').innerHTML = S.sort ? '排序 <b>' + esc(M.data.cols[S.sort.ci].label) + ' ' + (S.sort.dir === 'desc' ? '↓' : '↑') + '</b>' : '排序 <b>無</b>';
+    var zc = zeroCoverageCols(M).length;
+    $('hiddenNote').textContent = S.hideZero && zc ? '（' + zc + ' 個 0% 覆蓋欄已收起，可從工具列展開）' : '';
+  }
+  function renderHead() {
+    var M = MODS[S.mod], d = M.data, total = d.rows.length;
+    var widths = d.cols.map(function (c) { return colWidth(c); });
+    colW = widths;
+    var vis = activeColIdx();
+    var totalW = vis.reduce(function (a, i) { return a + widths[i]; }, 0);
+    $('tableInner').style.width = totalW + 'px';
+    $('thead').innerHTML = vis.map(function (i) {
+      var c = d.cols[i];
+      var zero = !c.miss && c.n === 0;
+      var caret = S.sort && S.sort.ci === i ? (S.sort.dir === 'desc' ? '▼' : '▲') : '↕';
+      return '<div class="th' + (zero ? ' cov-zero' : '') + '" data-ci="' + i + '" style="width:' + widths[i] + 'px" title="' + esc(c.label + '｜覆蓋 ' + C.covText(c.n, total) + '（' + (c.n || 0) + '/' + total + '）') + '">' +
+        '<div class="tl"><span>' + esc(c.label) + '</span><span class="caret">' + caret + '</span></div>' +
+        '<div class="cov' + (c.miss ? ' miss' : '') + '"><span>' + (c.miss ? '缺欄 · 無來源' : '覆蓋 ' + C.covText(c.n, total)) + '</span><span class="bar"><i style="width:' + (c.miss ? 0 : Math.max(c.n ? 3 : 0, Math.min(100, 100 * c.n / Math.max(1, total)))) + '%"></i></span></div></div>';
+    }).join('');
+    $('thead').querySelectorAll('.th').forEach(function (th) {
+      th.addEventListener('click', function () {
+        var ci = +th.dataset.ci;
+        if (S.sort && S.sort.ci === ci) S.sort = S.sort.dir === 'asc' ? { ci: ci, dir: 'desc', key: d.cols[ci].k } : null;
+        else S.sort = { ci: ci, dir: 'asc', key: d.cols[ci].k };
+        runQuery();
+      });
+    });
+  }
+  function renderBody(reset) {
+    var M = MODS[S.mod], d = M.data, rows = S.rows, body = $('tbody'), sc = $('tableScroll');
+    var widths = colW, vis = activeColIdx();
+    var totalW = vis.reduce(function (a, i) { return a + widths[i]; }, 0);
+    body.style.height = (rows.length * ROW_H) + 'px';
+    body.style.width = totalW + 'px';
+    if (reset) sc.scrollTop = 0;
+    if (rows.length === 0) {
+      body.style.height = 'auto';
+      body.style.width = '100%';
+      body.innerHTML = '<div class="empty"><b>沒有列符合目前條件</b>沒有補造替代列；放寬條件或按「重設」（本模組 ' + d.rows.length.toLocaleString('en-US') + ' 列）。</div>';
+      return;
+    }
+    var top = sc.scrollTop, vh = sc.clientHeight || 400;
+    var start = Math.max(0, Math.floor(top / ROW_H) - 6);
+    var end = Math.min(rows.length, start + Math.ceil(vh / ROW_H) + 14);
+    var selId = S.sel;
+    var html = '';
+    for (var k = start; k < end; k++) {
+      var ri = rows[k], row = d.rows[ri], idv = row[M.keyIdx];
+      var cells = '';
+      for (var vi = 0; vi < vis.length; vi++) {
+        var ci = vis[vi], col = d.cols[ci], v = row[ci];
+        if (isNullish(v)) {
+          cells += '<div class="td null' + (col.miss ? ' miss' : '') + '" style="width:' + widths[ci] + 'px"><span class="nt">NULL</span></div>';
+        } else {
+          var txt = Array.isArray(v) ? ('[top ' + v.length + ']') : String(v);
+          if (col.num && isFinite(Number(txt)) && Math.abs(Number(txt)) >= 1000) txt = C.fmtNum(txt);
+          cells += '<div class="td' + (col.num ? ' num' : '') + '" style="width:' + widths[ci] + 'px" title="' + esc(txt) + '">' + esc(txt) + '</div>';
+        }
+      }
+      html += '<div class="tr' + (k % 2 ? ' alt' : '') + (selId !== null && String(idv) === String(selId) ? ' sel' : '') + '" data-ri="' + ri + '" style="top:' + (k * ROW_H) + 'px">' + cells + '</div>';
+    }
+    body.innerHTML = html;
+    body.querySelectorAll('.tr').forEach(function (tr) { tr.addEventListener('click', function () { openDetail(+tr.dataset.ri); }); });
+  }
+  var scrollRaf = 0;
+  function onScroll() {
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(function () { scrollRaf = 0; renderBody(false); });
+  }
+
+  /* ---------- render_kind dispatch panels ---------- */
+  var PALETTE = ['#0f7a6b', '#96570f', '#1b6ca8', '#b3475a', '#6a5acd', '#3f8f3f', '#c2185b', '#7a5c3e', '#2f7f9a', '#8e6c1f', '#5c4b8a', '#b03a2e'];
+  var clusterOrder = [];
+  var clusterColor = {};
+
+  function clusterPanelHtml() {
+    return '<div class="kp-head"><b>render_kind = cluster</b><span>UMAP 2D（TNF／GC／size／N50 → UMAP，k-means k=12）＋ Sankey cluster→Biome</span>' +
+      '<span class="kp-note">layer 覆蓋 0/4,796 → NO_DATA（不偽造）；composition_cluster 非物種群</span></div>' +
+      '<div class="kp-grid">' +
+      '<div class="kp-panel"><h4><span>UMAP 2D · composition_cluster</span><span id="umapCount"></span></h4>' +
+      '<canvas id="umapCanvas" width="1040" height="420" aria-label="UMAP 2D scatter of composition_cluster"></canvas>' +
+      '<div class="kp-foot" id="umapFoot">點任一點 → 開該列列詳情抽屜；色＝composition_cluster（序列組成分群，不是物種群）。</div></div>' +
+      '<div class="kp-panel"><h4><span>cluster → Biome (l2.realm)</span><span id="sankeyCount"></span></h4>' +
+      '<div id="sankeyHost"></div><div class="kp-foot">只畫有資料的軸；Sankey cluster→Layer 全 NULL，不畫假流。</div></div>' +
+      '</div>';
+  }
+  function cyclePanelHtml() {
+    return '<div class="kp-head"><b>render_kind = cycle</b><span>genome × cycle 聚合（18,980 module 列 → 1,095 列；365 基因體 × C／N／S）</span>' +
+      '<span class="kp-note">score_method = ko_module_step_completeness（KEGG MODULE 布林式自算）— 非 METABOLIC 官方分數</span></div>' +
+      '<div class="tiles" id="cycleTiles"></div>' +
+      '<div class="kp-foot" id="cycleFoot"></div>';
+  }
+  function renderKindPanel() {
+    var M = MODS[S.mod], host = $('kindPanel');
+    if (M.render_kind === 'cluster') {
+      host.hidden = false;
+      classifyClusters();
+      host.innerHTML = clusterPanelHtml();
+      wireClusterPanel();
+    } else if (M.render_kind === 'cycle') {
+      host.hidden = false;
+      host.innerHTML = cyclePanelHtml();
+      wireCycleTiles();
+    } else {
+      host.hidden = true;
+      host.innerHTML = '';
+    }
+  }
+  function classifyClusters() {
+    var M = MODS.genome_cluster, d = M.data;
+    var ci = colOf(M, 'composition_cluster');
+    var seen = {};
+    d.rows.forEach(function (r) {
+      var k = r[ci];
+      if (!isNullish(k) && !seen[k]) { seen[k] = 1; clusterOrder.push(k); }
+    });
+    clusterOrder.sort();
+    clusterOrder.forEach(function (k, i) { clusterColor[k] = PALETTE[i % PALETTE.length]; });
+  }
+  function paintKindPanel() {
+    var M = MODS[S.mod];
+    if (M.render_kind === 'cluster') { paintUmap(); paintSankey(); }
+    else if (M.render_kind === 'cycle') paintCycleTiles();
+  }
+  function wireClusterPanel() {
+    var cv = $('umapCanvas');
+    if (!cv) return;
+    cv.addEventListener('click', function (e) {
+      if (!cv._pts) return;
+      var rect = cv.getBoundingClientRect();
+      var x = (e.clientX - rect.left) * (cv._scale || 1), y = (e.clientY - rect.top) * (cv._scale || 1);
+      var best = -1, bd = 1e9;
+      for (var i = 0; i < cv._pts.length; i++) {
+        var p = cv._pts[i], dx = p.x - x, dy = p.y - y, dd = dx * dx + dy * dy;
+        if (dd < bd) { bd = dd; best = p.ri; }
+      }
+      if (best >= 0 && bd <= 12 * 12 * (cv._scale || 1) * (cv._scale || 1)) openDetail(best);
+    });
+  }
+  function paintUmap() {
+    var cv = $('umapCanvas');
+    if (!cv) return;
+    var M = MODS.genome_cluster, d = M.data;
+    var xi = colOf(M, 'umap_x'), yi = colOf(M, 'umap_y'), cci = colOf(M, 'composition_cluster');
+    var cssW = cv.clientWidth || 640, cssH = cv.clientHeight || 210;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
+    cv._scale = dpr;
+    var g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, cssW, cssH);
+    // 軸界用全量資料（篩選不改變座標系）
+    var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    d.rows.forEach(function (r) {
+      var x = Number(r[xi]), y = Number(r[yi]);
+      if (!isFinite(x) || !isFinite(y)) return;
+      if (x < x0) x0 = x; if (x > x1) x1 = x;
+      if (y < y0) y0 = y; if (y > y1) y1 = y;
+    });
+    if (!isFinite(x0)) { g.fillText('UMAP 座標全空', 12, 20); return; }
+    var padL = 30, padR = 8, padT = 8, padB = 18;
+    var pw = cssW - padL - padR, ph = cssH - padT - padB;
+    function sx(x) { return padL + ((x - x0) / (x1 - x0 || 1)) * pw; }
+    function sy(y) { return padT + ph - ((y - y0) / (y1 - y0 || 1)) * ph; }
+    // 格線
+    g.strokeStyle = '#e3ecea'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(padL + pw / 2, padT); g.lineTo(padL + pw / 2, padT + ph); g.moveTo(padL, padT + ph / 2); g.lineTo(padL + pw, padT + ph / 2); g.stroke();
+    g.strokeStyle = '#bdcbcc'; g.strokeRect(padL, padT, pw, ph);
+    g.fillStyle = '#5c7078'; g.font = '9px "Cascadia Mono", monospace';
+    g.fillText('UMAP 1 →', padL + pw - 54, cssH - 5);
+    g.fillText('UMAP 2 ↑', 4, padT + 10);
+    var pts = [], visible = new Set(S.rows);
+    for (var r = 0; r < d.rows.length; r++) {
+      var row = d.rows[r], x = Number(row[xi]), y = Number(row[yi]);
+      if (!isFinite(x) || !isFinite(y)) continue;
+      var vis = visible.has(r);
+      pts.push({ x: sx(x), y: sy(y), ri: r, c: row[cci], vis: vis });
+    }
+    pts.forEach(function (p) {
+      g.beginPath();
+      g.arc(p.x, p.y, p.vis ? 2.2 : 1.4, 0, Math.PI * 2);
+      g.fillStyle = clusterColor[p.c] || '#85959b';
+      g.globalAlpha = p.vis ? 0.82 : 0.12;
+      g.fill();
+    });
+    g.globalAlpha = 1;
+    cv._pts = pts.filter(function (p) { return p.vis; });
+    var cnt = $('umapCount');
+    if (cnt) cnt.textContent = S.rows.length.toLocaleString('en-US') + ' / ' + d.rows.length.toLocaleString('en-US') + ' 點可見';
+  }
+  function paintSankey() {
+    var host = $('sankeyHost');
+    if (!host) return;
+    var M = MODS.genome_cluster, d = M.data;
+    var cci = colOf(M, 'composition_cluster'), bi = colOf(M, 'biome_realm');
+    var flows = {}, left = {}, right = {}, total = 0;
+    S.rows.forEach(function (ri) {
+      var row = d.rows[ri], a = row[cci], b = row[bi];
+      a = isNullish(a) ? '(NULL)' : String(a); b = isNullish(b) ? '(NULL)' : String(b);
+      left[a] = (left[a] || 0) + 1; right[b] = (right[b] || 0) + 1;
+      flows[a + '\u0001' + b] = (flows[a + '\u0001' + b] || 0) + 1; total++;
+    });
+    var cnt = $('sankeyCount');
+    if (cnt) cnt.textContent = total.toLocaleString('en-US') + ' 列流向';
+    if (!total) { host.innerHTML = '<div class="kp-empty">目前篩選 0 列 → 沒有流向（不放替代流）。</div>'; return; }
+    var L = Object.keys(left).sort(), R = Object.keys(right).sort();
+    var H = Math.max(150, Math.max(L.length, R.length) * 24), gap = 4;
+    var x0 = 96, x1 = 420, W = 520;
+    var lScale = (H - gap * Math.max(0, L.length - 1)) / total, rScale = (H - gap * Math.max(0, R.length - 1)) / total;
+    var ly = {}, ry = {}, y = 0;
+    L.forEach(function (k) { ly[k] = { y: y, h: Math.max(2, left[k] * lScale), off: y }; y += Math.max(2, left[k] * lScale) + gap; });
+    y = 0;
+    R.forEach(function (k) { ry[k] = { y: y, h: Math.max(2, right[k] * rScale), off: y }; y += Math.max(2, right[k] * rScale) + gap; });
+    var paths = '', lhi = 0;
+    L.forEach(function (a) {
+      R.forEach(function (b) {
+        var n = flows[a + '\u0001' + b];
+        if (!n) return;
+        var t = n * Math.min(lScale, rScale);
+        var y1a = ly[a].off, y2a = ry[b].off;
+        var dpath = 'M' + x0 + ' ' + y1a.toFixed(1) + 'C' + ((x0 + x1) / 2) + ' ' + y1a.toFixed(1) + ' ' + ((x0 + x1) / 2) + ' ' + y2a.toFixed(1) + ' ' + x1 + ' ' + y2a.toFixed(1);
+        paths += '<path d="' + dpath + '" fill="none" stroke="' + (clusterColor[a] || '#85959b') + '" stroke-opacity="' + (0.35 + 0.5 * (n / left[a])).toFixed(2) + '" stroke-width="' + Math.max(1, t).toFixed(1) + '"/>';
+        ly[a].off += t; ry[b].off += t;
+      });
+    });
+    var labels = '';
+    L.forEach(function (k) {
+      labels += '<rect x="' + (x0 - 10) + '" y="' + ly[k].y.toFixed(1) + '" width="10" height="' + ly[k].h.toFixed(1) + '" fill="' + (clusterColor[k] || '#85959b') + '"/>' +
+        '<text x="' + (x0 - 14) + '" y="' + (ly[k].y + ly[k].h / 2 + 3).toFixed(1) + '" text-anchor="end" font-family="Cascadia Mono, monospace" font-size="9.5" fill="#1b3440">' + esc(k) + ' · ' + left[k] + '</text>';
+      lhi = Math.max(lhi, ly[k].y + ly[k].h);
+    });
+    R.forEach(function (k) {
+      labels += '<rect x="' + x1 + '" y="' + ry[k].y.toFixed(1) + '" width="10" height="' + ry[k].h.toFixed(1) + '" fill="#1b3440"/>' +
+        '<text x="' + (x1 + 16) + '" y="' + (ry[k].y + ry[k].h / 2 + 3).toFixed(1) + '" font-family="Cascadia Mono, monospace" font-size="9.5" fill="#1b3440">' + esc(k) + ' · ' + right[k] + '</text>';
+    });
+    host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + Math.max(30, H) + '" role="img" aria-label="Sankey composition_cluster to biome_realm">' + paths + labels + '</svg>';
+    void lhi;
+  }
+  function cycleStats() {
+    var M = MODS[S.mod], d = M.data;
+    var ci = colOf(M, 'cycle'), gi = colOf(M, 'mag_id'), ni = colOf(M, 'n_modules'), nfi = colOf(M, 'n_full'),
+      covi = colOf(M, 'cycle_coverage'), koi = colOf(M, 'ko_annotated');
+    var out = {};
+    d.rows.forEach(function (r) {
+      var c = r[ci];
+      if (!out[c]) out[c] = { cycle: c, rows: 0, genomes: {}, mods: 0, full: 0, cov: 0, covN: 0, nullGenomes: {} };
+      var o = out[c];
+      o.rows++;
+      o.genomes[r[gi]] = 1;
+      var nm = Number(r[ni]); if (nm > o.mods) o.mods = nm;
+      o.full += Number(r[nfi]) || 0;
+      if (!isNullish(r[covi]) && isFinite(Number(r[covi]))) { o.cov += Number(r[covi]); o.covN++; }
+      if (String(r[koi]) === '0') o.nullGenomes[r[gi]] = 1;
+    });
+    Object.keys(out).forEach(function (k) {
+      var o = out[k];
+      o.nGenomes = Object.keys(o.genomes).length;
+      o.nNull = Object.keys(o.nullGenomes).length;
+      o.meanCov = o.covN ? o.cov / o.covN : null;
+    });
+    return out;
+  }
+  function paintCycleTiles() {
+    var host = $('cycleTiles');
+    if (!host) return;
+    var st = cycleStats();
+    var names = { C: '碳水化合物 (C)', N: '氮 (N)', S: '硫 (S)' };
+    var active = C.effectiveConds(S).filter(function (c) { return c.field === 'cycle' && c.op === 'eq'; }).map(function (c) { return c.val; });
+    var html = ['C', 'N', 'S'].map(function (c) {
+      var o = st[c];
+      if (!o) return '<div class="tile off"><div class="t-k">Cycle ' + c + ' · ' + names[c] + '</div><div class="t-v">NO_DATA</div><div class="t-s">此切片無列</div></div>';
+      return '<button type="button" class="tile' + (active.indexOf(c) >= 0 ? ' active' : '') + '" data-cycle="' + c + '">' +
+        '<div class="t-k">Cycle ' + c + ' · ' + names[c] + '</div>' +
+        '<div class="t-v">' + o.mods + ' 模組</div>' +
+        '<div class="t-s">' + o.nGenomes + ' 基因體 · 平均 coverage ' + (o.meanCov === null ? 'NULL' : (100 * o.meanCov).toFixed(1) + '%') + ' · ko_annotated=0：' + o.nNull + ' 隻</div></button>';
+    }).join('') +
+      '<div class="tile off"><div class="t-k">Cycle P · 磷 (P)</div><div class="t-v">0 模組 · 目錄缺口</div><div class="t-s">METABOLIC v4.0 目錄 0 模組 → NO_DATA，不補 0</div></div>';
+    host.innerHTML = html;
+    host.querySelectorAll('button[data-cycle]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var c = b.dataset.cycle;
+        var cur = active.length === 1 && active[0] === c;
+        S.conds = cur ? [{ field: MODS[S.mod].data.cols[0].k, op: 'contains', val: '' }] : [{ field: 'cycle', op: 'eq', val: c }];
+        S.joins = []; S.sel = null;
+        renderCondBlock(); syncColButton(); runQuery(); renderKindPanel();
+      });
+    });
+    var cat = AUX.cycles_catalog;
+    $('cycleFoot').innerHTML = '模組目錄 ' + (cat ? cat.rows.length : '—') + ' 個（C 43／N 6／S 3；P 0）· <b>非 METABOLIC 官方分數</b>（score_method=ko_module_step_completeness）· ' +
+      'coverage NULL（ko_annotated=0）不補 0 · 詳細 module 列（18,980）在 store 衍生表，本頁只呈現聚合。';
+  }
+  function wireCycleTiles() { paintCycleTiles(); }
+
+  /* ---------- cross-module chain ---------- */
+  function chainFor(sid, magId) {
+    var l1M = MODS.sample_search, l2M = MODS.genome_overview, clM = MODS.genome_cluster, cyM = MODS.cycles;
+    var l1 = sid !== null ? IDX.l1bySample.get(sid) : null;
+    var l2 = magId !== null ? IDX.l2byMag.get(magId) : null;
+    var cl = magId !== null ? IDX.clByMag.get(magId) : null;
+    var cys = magId !== null ? IDX.cyByMag.get(magId) : null;
+    var en = magId !== null ? IDX.enByGenome.get(magId) : null;
+    var bg = magId !== null ? IDX.bgByGenome.get(magId) : null;
+    var h = '<div class="dsec"><h3><span>跨模組鏈 · CROSS-MODULE CHAIN</span><span>sample → MAG → cluster → cycle → enzyme/BGC</span></h3><div class="chain">';
+    // 01 sample
+    if (l1) {
+      var o1 = rowObj(l1M, l1.row);
+      h += '<div class="chain-step"><span class="no">01</span><span><span class="cn">Sample Search（L1）</span><br><span class="cv">' + esc(o1.sample_id) + '｜' + esc(o1.data_source || 'NULL') + '／' + esc(o1.source_batch || 'NULL') + '｜lat ' + (isNullish(o1.lat) ? 'NULL（無座標）' : esc(o1.lat)) + '｜lon ' + (isNullish(o1.lon) ? 'NULL' : esc(o1.lon)) + '｜depth ' + (isNullish(o1.depth_m) ? 'NULL' : esc(o1.depth_m)) + '</span></span><button type="button" data-jump="sample_search" data-q="' + esc(sid) + '">開啟</button></div>';
+    } else {
+      h += '<div class="chain-step off"><span class="no">01</span><span><span class="cn">Sample Search（L1）</span><br><span class="cv">未覆蓋：L1 沒有 ' + esc(sid === null ? '（無 id）' : sid) + '（不補 0）</span></span><button type="button" disabled>不適用</button></div>';
+    }
+    // 02 MAG
+    if (l2) {
+      var o2 = rowObj(l2M, l2.row);
+      h += '<div class="chain-step"><span class="no">02</span><span><span class="cn">Genome Overview（L2 MAG）</span><br><span class="cv">' + esc(o2.mag_id) + '｜' + C.fmtNum(o2.total_bp) + ' bp｜GC ' + esc(o2.gc_percent) + '%｜N50 ' + (isNullish(o2.n50) ? 'NULL' : esc(C.fmtNum(o2.n50))) + '｜completeness ' + (isNullish(o2.completeness) ? 'NULL' : esc(o2.completeness)) + '｜contamination ' + (isNullish(o2.contamination) ? 'NULL' : esc(o2.contamination)) + '｜quality_source ' + (isNullish(o2.quality_source) ? 'NULL' : esc(o2.quality_source)) + '</span></span><button type="button" data-jump="genome_overview" data-q="' + esc(o2.mag_id) + '">開啟</button></div>';
+    } else {
+      h += '<div class="chain-step off"><span class="no">02</span><span><span class="cn">Genome Overview（L2 MAG）</span><br><span class="cv">未覆蓋：L2 沒有 mag_id=' + esc(magId === null ? '（無）' : magId) + '</span></span><button type="button" disabled>不適用</button></div>';
+    }
+    // 03 cluster
+    if (cl) {
+      var o3 = rowObj(clM, cl.row);
+      h += '<div class="chain-step"><span class="no">03</span><span><span class="cn">Genome Cluster（derived）</span><br><span class="cv">' + esc(o3.composition_cluster) + ' · ' + esc(o3.quality_tier) + '｜UMAP (' + esc(o3.umap_x) + ', ' + esc(o3.umap_y) + ')｜非物種群</span></span><button type="button" data-jump="genome_cluster" data-q="' + esc(magId) + '">開啟</button></div>';
+    } else {
+      h += '<div class="chain-step off"><span class="no">03</span><span><span class="cn">Genome Cluster（derived）</span><br><span class="cv">未覆蓋：composition_cluster 沒有 ' + esc(magId === null ? '（無）' : magId) + '</span></span><button type="button" disabled>不適用</button></div>';
+    }
+    // 04 cycles
+    if (cys) {
+      var parts = cys.map(function (r) {
+        var o = rowObj(cyM, r);
+        var cov = isNullish(o.cycle_coverage) ? 'NULL' : (100 * Number(o.cycle_coverage)).toFixed(1) + '%';
+        return o.cycle + '：' + o.n_modules + ' 模組（full ' + o.n_full + '）／coverage ' + cov + '／ko_annotated ' + o.ko_annotated;
+      });
+      h += '<div class="chain-step"><span class="no">04</span><span><span class="cn">C/N/P/S cycles（derived）</span><br><span class="cv">' + parts.map(esc).join('<br>') + '</span></span><button type="button" data-jump="cycles" data-q="' + esc(magId) + '">開啟</button></div>';
+    } else {
+      h += '<div class="chain-step off"><span class="no">04</span><span><span class="cn">C/N/P/S cycles（derived）</span><br><span class="cv">未覆蓋：cycles 只有 365 隻（' + esc(LK.not_covered ? LK.not_covered.cycles : '4,431') + ' 隻不在範圍）— 誠實空白，不補 0</span></span><button type="button" disabled>不適用</button></div>';
+    }
+    // 05 enzyme / BGC
+    if (en || bg) {
+      var p5 = [];
+      if (en) {
+        var top = Array.isArray(en[en.length - 1]) && en[en.length - 1].length ? en[en.length - 1][0] : null;
+        p5.push('酵素候選 ' + en[1] + ' 條（top ' + (top ? esc(top.family) + ' ' + esc(top.score) : '—') + '）');
+      } else p5.push('酵素候選：未覆蓋（enzyme 171 隻範圍）');
+      if (bg) p5.push('BGC ' + bg[1] + '（known ' + bg[2] + ' / close ' + bg[3] + ' / novel ' + bg[4] + '）');
+      else p5.push('BGC：未覆蓋（162 隻範圍）');
+      h += '<div class="chain-step' + (en && bg ? '' : ' off') + '"><span class="no">05</span><span><span class="cn">Enzymes / BGC（analysis 衍生表）</span><br><span class="cv">' + p5.join('｜') + '<br>join 鍵 genome_id；非 manifest 模組（未接）</span></span><button type="button" disabled>未接模組</button></div>';
+    } else {
+      h += '<div class="chain-step off"><span class="no">05</span><span><span class="cn">Enzymes / BGC（analysis 衍生表）</span><br><span class="cv">未覆蓋：enzyme 171 隻／BGC 162 隻範圍外（不補 0）；join 鍵 genome_id</span></span><button type="button" disabled>未接模組</button></div>';
+    }
+    h += '</div></div>';
+    return h;
+  }
+
+  /* ---------- drawer ---------- */
+  function openDetail(ri) {
+    var M = MODS[S.mod], d = M.data, row = d.rows[ri];
+    var o = rowObj(M, row);
+    S.sel = String(row[M.keyIdx]);
+    $('drawer').classList.add('open');
+    $('drawer').setAttribute('aria-hidden', 'false');
+    $('drawerKicker').textContent = 'ROW DETAIL · ' + M.oc + ' · ' + M.id + ' · row #' + ri;
+    var title = S.mod === 'metatranscriptome' ? (o.ko + ' · ' + o.sample_id) : String(row[M.keyIdx]);
+    $('drawerTitle').textContent = title;
+
+    // chips（標本卡語彙）
+    var chips = [];
+    function chipList(txt, warn) { if (!isNullish(txt)) chips.push('<span class="dchip' + (warn ? ' w' : '') + '">' + esc(txt) + '</span>'); }
+    if (S.mod === 'sample_search') {
+      chipList(o.data_source); chipList(o.source_batch); chipList(o.polar_class);
+      if (isNullish(o.lat) || isNullish(o.lon)) chipList('無座標（誠實空缺）', true);
+      else chipList(o.lat + ', ' + o.lon);
+      if (!isNullish(o.coord_source) && o.coord_source !== 'none') chipList('coord=' + o.coord_source);
+    } else if (S.mod === 'genome_overview') {
+      chipList('quality_source=' + (o.quality_source || 'NULL')); chipList(o.source_type); chipList(o.polar_class);
+      if (!isNullish(o.completeness)) chipList('completeness ' + o.completeness);
+    } else if (S.mod === 'genome_cluster') {
+      chipList(o.composition_cluster); chipList(o.quality_tier); chipList('非物種群', true);
+    } else if (S.mod === 'cycles') {
+      chipList('cycle ' + o.cycle); chipList('非 METABOLIC 官方分數', true);
+      if (String(o.ko_annotated) === '0') chipList('ko_annotated=0 → coverage NULL（不補 0）', true);
+      else chipList('coverage ' + (isNullish(o.cycle_coverage) ? 'NULL' : (100 * Number(o.cycle_coverage)).toFixed(1) + '%'));
+      chipList('GPL-3.0-or-later');
+    } else if (S.mod === 'metatranscriptome') {
+      chipList('作者數值 · is_ours=false', true); chipList('CC-BY-4.0'); chipList(o.ko); chipList(o.sample_id);
+    } else if (S.mod === 'user_tutorial') {
+      chipList(o.module); chipList(o.topic);
+    }
+    $('drawerChips').innerHTML = chips.join('');
+
+    // chain
+    var chain = '';
+    if (S.mod === 'sample_search') chain = chainFor(o.sample_id, (LK.sample_to_mag && LK.sample_to_mag[o.sample_id]) || o.sample_id);
+    else if (S.mod === 'genome_overview') chain = chainFor(!isNullish(o.sample_id) ? o.sample_id : o.mag_id, o.mag_id);
+    else if (S.mod === 'genome_cluster') chain = chainFor(o.mag_id, o.mag_id);
+    else if (S.mod === 'cycles') chain = chainFor(o.mag_id, o.mag_id);
+    else if (S.mod === 'metatranscriptome') {
+      chain = '<div class="dsec"><h3><span>跨模組鏈 · CROSS-MODULE CHAIN</span><span>metaT</span></h3><div class="prov-note">metaT 的 sample_id 為 <code>TARA_B…</code> 命名空間，與 L1 <code>sample_id</code> 不同（ADR-0059 附錄 B.3）→ <b>不預設 join</b>，不硬連。<br><code>is_ours=false</code>、<code>quantified_by=(by authors)</code>：作者數值，非本專案重算。</div></div>';
+    }
+
+    // provenance / license badge
+    var st = M.store || {};
+    var prov = '<div class="dsec"><h3><span>出處 / 授權徽章</span><span>provenance</span></h3><div class="prov-note">';
+    if (S.mod === 'sample_search') {
+      prov += '來源：<b>' + esc(o.data_source || 'NULL') + '</b>（' + esc(o.source_batch || '—') + '）<br>原始出處：<code>' + esc(o.source_url || 'NULL') + '</code><br>座標來源：<code>' + esc(o.coord_source || 'NULL') + '</code>｜切片 ' + esc(M.slice) + '（as-of ' + esc(MF.as_of) + '）<br>store <code>' + esc(M.store_table) + '</code> sha256 <code>' + esc(String(st.sha256 || '').slice(0, 16)) + '…</code>｜view <code>' + esc(M.source_view) + '</code><br>授權：見 LICENSE-LEDGER（本頁只標出處，不宣稱未經查證的授權）';
+    } else if (S.mod === 'genome_overview') {
+      prov += 'store <code>' + esc(M.store_table) + '</code>（sha256 <code>' + esc(String(st.sha256 || '').slice(0, 16)) + '…</code>）<br>quality_source：<code>' + esc(o.quality_source || 'NULL') + '</code>｜taxonomy_source：<code>' + esc(o.taxonomy_source || 'NULL') + '</code><br>欄位契約：' + esc(M.source_view) + '（ADR-0061）；缺欄 4 個標「缺欄 · 無來源」不補值';
+    } else if (S.mod === 'genome_cluster') {
+      prov += 'derived <code>' + esc(M.store_table) + '</code>（sha256 <code>' + esc(String(st.sha256 || '').slice(0, 16)) + '…</code>）<br><b>composition_cluster 是序列組成分群，不是物種群</b>（無 ANI、非 species cluster）；layer 覆蓋 0/4,796 → NO_DATA（不畫假 Sankey）。';
+    } else if (S.mod === 'cycles') {
+      prov += '聚合自 <code>' + esc(M.store_table) + '</code>（原始 18,980 module 列 → 1,095 列；365 基因體 × C／N／S）<br>目錄：METABOLIC v4.0（<b>GPL-3.0-or-later</b>）；score_method＝ko_module_step_completeness（KEGG MODULE 布林式自算，<b>非 METABOLIC 官方分數</b>）<br>P cycle：目錄 0 模組 → 缺口 NO_DATA，不補 0；ko_annotated=0 → 欄位 NULL，不補 0。';
+    } else if (S.mod === 'metatranscriptome') {
+      prov += '作者數值（Salazar et al. 2019；<b>CC-BY-4.0</b> 需署名）；<code>is_ours=false</code>、<code>quantified_by=(by authors)</code><br><code>' + esc(o.source_url || '') + '</code><br>切片 ' + esc(M.slice) + '（全量 411,010 列；P0 只嵌 head:300，全量屬 P2）。';
+    } else if (S.mod === 'user_tutorial') {
+      prov += '來源：<code>' + esc(o.source || '') + '</code><br>手冊列（人類使用指引）；切片 ' + esc(M.slice) + '。';
+    }
+    prov += '</div></div>';
+
+    // as-is blanks（此列的如實空白）
+    var blanks = [];
+    d.cols.forEach(function (c, i) { if (isNullish(row[i])) blanks.push(c.label); });
+    var blankHtml = '<div class="dsec"><h3><span>此列的如實空白（as-is blanks）</span><span>' + blanks.length + ' 欄 NULL</span></h3>' +
+      (blanks.length ? '<div class="blanklist">' + blanks.map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('') + '</div>'
+        : '<div class="prov-note">此列沒有 NULL 欄位。</div>') + '</div>';
+
+    // all fields + contract missing cols
+    var fields = '<div class="dsec"><h3><span>全部欄位（' + (d.cols.length + ((M.missing_cols || []).length)) + '）</span><span>store 欄 + 契約缺欄</span></h3><dl class="dgrid">';
+    d.cols.forEach(function (c, i) {
+      var v = row[i], total = d.rows.length, nul = isNullish(v);
+      var disp;
+      if (nul) disp = '<span class="nt" style="background:#edf1f1;color:#85959b;padding:0 3px;font-size:9.5px">NULL</span>';
+      else if (Array.isArray(v)) disp = esc(v.map(function (t) { return t.family + ' ' + t.score; }).join('; '));
+      else if (c.num && isFinite(Number(v)) && Math.abs(Number(v)) >= 1000) disp = C.fmtNum(v);
+      else disp = esc(String(v));
+      fields += '<dt class="cov" title="覆蓋 ' + C.covText(c.n, total) + '">' + esc(c.label) +
+        '<br><span style="font-size:9px;color:#85959b">' + C.covText(c.n, total) + ' (' + (c.n || 0) + '/' + total + ')</span></dt>' +
+        '<dd class="' + (c.num && !nul ? 'num' : '') + (nul ? ' null' : '') + '">' + disp + '</dd>';
+    });
+    (M.missing_cols || []).forEach(function (mc) {
+      fields += '<dt class="missdt" title="' + esc(mc.note || '缺欄 · 無來源') + '">' + esc(mc.label) +
+        '<br><span style="font-size:9px;color:#96570f">缺欄 · 無來源</span></dt>' +
+        '<dd class="miss"><span class="nt" style="background:#fbf3e4;border:1px dashed #e0c79c;color:#8a5a1e;padding:0 3px;font-size:9.5px">缺欄</span> ' +
+        '<span style="font-size:9px;color:#96570f">' + esc(mc.note || '') + '</span></dd>';
+    });
+    fields += '</dl></div>';
+
+    $('drawerBody').innerHTML = chain + prov + blankHtml + fields;
+    $('drawerBody').querySelectorAll('button[data-jump]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var target = b.dataset.jump, q = b.dataset.q || '';
+        if (!MODS[target]) return;
+        S.mod = target; S.kw = q; S.sel = null; S.sort = null;
+        S.conds = [{ field: MODS[target].data.cols[0].k, op: 'contains', val: '' }]; S.joins = [];
+        $('gsearch').value = q;
+        closeDrawer(true);
+        renderAll();
+      });
+    });
+    renderBody(false);
+    writeURL();
+  }
+
+  function closeDrawer(silent) {
+    $('drawer').classList.remove('open');
+    $('drawer').setAttribute('aria-hidden', 'true');
+    if (!silent && S.sel !== null) { S.sel = null; writeURL(); renderBody(false); }
+  }
+
+  /* ---------- global search ---------- */
+  function doGlobalSearch(q) {
+    var box = $('gresults');
+    var qq = (q || '').trim();
+    if (qq.length < 1) { box.classList.remove('open'); box.innerHTML = ''; return; }
+    var res = C.searchIndex(SEARCH_INDEX, qq, MF, 6);
+    if (!res.groups.length) {
+      box.innerHTML = '<div class="gres-none">六模組都沒有命中「' + esc(qq) + '」。不放替代結果。</div>';
+      box.classList.add('open');
+      return;
+    }
+    var ql = qq.toLowerCase();
+    var html = '';
+    res.groups.forEach(function (g) {
+      var M = MODS[g.mod];
+      html += '<div class="gres-group"><h4><span>' + esc(M.oc) + ' · ' + esc(M.title) + '</span><span>' + g.count.toLocaleString('en-US') + ' 筆命中</span></h4>';
+      g.items.forEach(function (it) {
+        var at = it.v.toLowerCase().indexOf(ql);
+        var v = it.v.length > 90 ? it.v.slice(0, 90) + '…' : it.v;
+        var marked = (at >= 0 && at < v.length)
+          ? esc(v.slice(0, at)) + '<em>' + esc(v.slice(at, at + ql.length)) + '</em>' + esc(v.slice(at + ql.length))
+          : esc(v);
+        html += '<button class="gres-hit" type="button" data-mod="' + esc(g.mod) + '" data-val="' + esc(it.v) + '" data-field="' + esc(it.field) + '">' + esc(it.field) + ' ＝ ' + marked + '</button>';
+      });
+      if (g.count > g.items.length) html += '<div class="gres-none" style="padding:3px 4px">… 另有 ' + (g.count - g.items.length).toLocaleString('en-US') + ' 筆（再縮小關鍵字）</div>';
+      html += '</div>';
+    });
+    box.innerHTML = html;
+    box.classList.add('open');
+    box.querySelectorAll('.gres-hit').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var mod = b.dataset.mod, val = b.dataset.val;
+        box.classList.remove('open');
+        S.mod = mod; S.kw = val; S.sel = null; S.sort = null;
+        S.conds = [{ field: MODS[mod].data.cols[0].k, op: 'contains', val: '' }]; S.joins = [];
+        $('gsearch').value = val;
+        renderAll();
+      });
+    });
+  }
+
+  /* ---------- state / URL ---------- */
+  function writeURL() {
+    if (isChartsMode() || document.body.classList.contains('charts-mode')) return;
+    var h = C.serializeState(S);
+    try { history.replaceState(null, '', h); } catch (e) { try { location.hash = h; } catch (e2) { /* 不可寫時只更新顯示 */ } }
+    $('hashView').textContent = h;
+  }
+  function applyState(st) {
+    if (!st) { S.mod = C.DEFAULT_MOD; S.kw = ''; S.conds = null; S.sort = null; S.sel = null; S.hideZero = true; return; }
+    var mid = st.mod || C.DEFAULT_MOD;
+    S.mod = MODS[mid] ? mid : C.DEFAULT_MOD;
+    S.kw = st.kw || '';
+    S.condFromURL = st.conds && st.conds.length ? st.conds : null;
+    S.joins = st.joins || [];
+    S.sort = null; S.sel = null;
+    if (st.sort && st.sort.key) {
+      var ci = C.colIndex(MODS[S.mod].data.cols, st.sort.key);
+      if (ci >= 0) S.sort = { ci: ci, key: st.sort.key, dir: st.sort.dir === 'desc' ? 'desc' : 'asc' };
+    }
+    S.sel = st.sel === undefined ? null : st.sel;
+    S.hideZero = st.hideZero !== false;
+  }
+  function ensureConds() {
+    var M = MODS[S.mod];
+    if (!S.conds || !S.conds.length) {
+      S.conds = (S.condFromURL && S.condFromURL.length) ? S.condFromURL : [{ field: M.data.cols[0].k, op: 'contains', val: '' }];
+      S.condFromURL = null;
+    }
+  }
+  function setModule(id) {
+    if (!MODS[id]) return;
+    if (document.body.classList.contains('charts-mode')) document.body.classList.remove('charts-mode');
+    S.mod = id; S.sel = null; S.sort = null; S.kw = '';
+    S.conds = [{ field: MODS[id].data.cols[0].k, op: 'contains', val: '' }]; S.joins = [];
+    $('gsearch').value = '';
+    $('gresults').classList.remove('open');
+    closeDrawer(true);
+    renderAll();
+  }
+  function runQuery() {
+    computeRows();
+    updateStatus();
+    renderHead();
+    renderBody(true);
+    paintKindPanel();
+    writeURL();
+    if (S.sel !== null) openDetailBySel(S.sel, false);
+  }
+  function renderAll() {
+    ensureConds();
+    renderRail();
+    syncChartsEntry();
+    renderModuleChrome();
+    renderCondBlock();
+    syncColButton();
+    renderKindPanel();
+    renderKwChip();
+    runQuery();
+    if (S.sel !== null) openDetailBySel(S.sel, true);
+  }
+  function openDetailBySel(sel, force) {
+    var M = MODS[S.mod], d = M.data, ki = M.keyIdx;
+    if (S._openSel === sel && !force && $('drawer').classList.contains('open')) return;
+    var ri = -1;
+    for (var k = 0; k < S.rows.length; k++) { if (String(d.rows[S.rows[k]][ki]) === String(sel)) { ri = S.rows[k]; break; } }
+    if (ri < 0) { for (var i = 0; i < d.rows.length; i++) { if (String(d.rows[i][ki]) === String(sel)) { ri = i; break; } } }
+    if (ri < 0) return;
+    S._openSel = sel;
+    openDetail(ri);
+    S._openSel = null;
+  }
+
+  /* ---------- wiring / init ---------- */
+  function init() {
+    buildRegistry();
+    buildIndexes();
+    var idx = C.buildSearchIndex(MF, SH);
+    SEARCH_INDEX = idx;
+    PERF.indexMs = idx.ms;
+    applyState(C.parseState(location.hash, MODS));
+    ensureConds();
+    if (S.sel !== null) {
+      // 先渲染再開抽屜
+    }
+    renderAll();
+    $('tableScroll').addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', function () { renderBody(false); paintKindPanel(); });
+    window.addEventListener('hashchange', function () {
+      if (isChartsMode()) { applyChartsView(); return; }
+      document.body.classList.remove('charts-mode');
+      applyState(C.parseState(location.hash, MODS));
+      S.conds = null;
+      renderAll();
+    });
+    $('gsearch').addEventListener('input', function () { doGlobalSearch($('gsearch').value); });
+    $('gsearch').addEventListener('focus', function () { if ($('gsearch').value.trim()) doGlobalSearch($('gsearch').value); });
+    $('gsearch').addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') $('gresults').classList.remove('open');
+      if (e.key === 'Enter') { var first = $('gresults').querySelector('.gres-hit'); if (first) first.click(); }
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.gsearch-wrap')) $('gresults').classList.remove('open'); });
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('gsearch').focus(); $('gsearch').select(); }
+      if (e.key === 'Escape') closeDrawer();
+    });
+    $('addCond').addEventListener('click', function () {
+      if (S.conds.length >= 6) return;
+      S.conds.push({ field: MODS[S.mod].data.cols[0].k, op: 'contains', val: '' });
+      S.joins.push('AND');
+      S.sel = null;
+      renderCondBlock();
+      writeURL();
+    });
+    $('resetAll').addEventListener('click', function () {
+      S.kw = ''; $('gsearch').value = '';
+      S.conds = [{ field: MODS[S.mod].data.cols[0].k, op: 'contains', val: '' }]; S.joins = []; S.sort = null; S.sel = null;
+      closeDrawer(true);
+      renderAll();
+    });
+    $('btnCols').addEventListener('click', function () { S.hideZero = !S.hideZero; syncColButton(); renderHead(); renderBody(true); writeURL(); });
+    $('btnCopy').addEventListener('click', function () {
+      writeURL();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(location.href).then(function () { toast('已複製 URL（狀態可回放）'); }, function () { toast('URL 在位置列：' + location.href); });
+      } else toast('URL 在位置列：' + location.href);
+    });
+    $('drawerClose').addEventListener('click', function () { closeDrawer(); });
+
+    // perf（P0-6 量測：首屏可互動 / 索引 / 篩選）
+    PERF.readyMs = C.now() - T0;
+    PERF.firstRenderMs = PERF.readyMs;
+    window.__pm = {
+      state: S, perf: PERF, MODS: MODS, AUX: AUX, IDX: IDX, MF: MF,
+      core: C, computeRows: computeRows, runQuery: runQuery, openDetail: openDetail, setModule: setModule,
+      doGlobalSearch: doGlobalSearch, serializeState: function () { return C.serializeState(S); },
+      searchIndex: SEARCH_INDEX,
+      charts: window.PMCharts,
+      get rows() { return S.rows; }
+    };
+    window.__pmToast = toast;
+    applyChartsView();
+    document.body.dataset.ready = '1';
+  }
+
+  function isChartsMode() { return /^#\/charts(\?|$)/.test(location.hash || ''); }
+  function syncChartsEntry() {
+    var on = isChartsMode();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-charts]'), function (b) {
+      b.classList.toggle('active', on);
+      if (b.tagName === 'BUTTON' && b.classList.contains('mod')) b.classList.toggle('active', on);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('button[data-mod]'), function (b) {
+      if (on) b.classList.remove('active');
+    });
+  }
+  function applyChartsView() {
+    var on = isChartsMode();
+    document.body.classList.toggle('charts-mode', on);
+    syncChartsEntry();
+    if (on && window.PMCharts) window.PMCharts.show(location.hash);
+  }
+
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  try {
+    init();
+  } catch (err) {
+    fatal('整合站載入失敗：' + (err && err.message ? err.message : String(err)));
+    if (window.console) console.error(err);
+  }
+})();
+
+/* polar-m 公開預覽版 UI 附加（只在 --public 模式注入）
+ * - 側欄／手機模組列的 ABOUT 入口（index → about.html；單檔 fallback → 內嵌 About 檢視）
+ * - 頁首 public preview 提示 chip
+ * 不載入外部資源、不使用 fetch/XHR、不產生 href 屬性。
+ */
+(function () {
+  'use strict';
+  var MF = window.__PM_MANIFEST;
+  if (!MF || !MF.public) return;
+  var P = MF.public;
+  var SINGLE = window.__PM_SINGLE === true;
+
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+
+  function injectStyle() {
+    if (document.getElementById('pubStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'pubStyle';
+    st.textContent = [
+      '.pub-chip{max-width:430px;white-space:normal;text-align:left;line-height:1.35}',
+      'html.pub-open,html.pub-open body{height:auto!important;overflow:auto!important}',
+      'body.pub-about-open .app,body.pub-about-open .drawer{display:none!important}',
+      '.pub-about{display:none}',
+      'body.pub-about-open .pub-about{display:block}',
+      '.pub-page{max-width:1080px;margin:18px auto;background:var(--card);border:1px solid var(--line2);box-shadow:10px 10px 0 rgba(11,27,36,.07)}',
+      '.pub-head{background:var(--ink);color:#e9f1f0;padding:18px 24px 16px;display:flex;gap:18px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}',
+      '.pub-head h1{font-family:var(--disp);font-size:26px;margin:0 0 4px;letter-spacing:.02em}',
+      '.pub-head .sub{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#7fb5ab}',
+      '.pub-head p{margin:6px 0 0;font-size:12px;color:#a9c2c7;max-width:72ch}',
+      '.pub-head button{height:30px;border:1px solid rgba(233,241,240,.4);background:transparent;color:#e9f1f0;padding:0 12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap}',
+      '.pub-head button:hover{background:rgba(233,241,240,.12)}',
+      '.pub-notice{margin:16px 24px 0;padding:9px 12px;border:1px solid #e0c79c;background:var(--warn-soft);color:var(--warn);font-weight:600;font-size:12.5px}',
+      '.pub-body{padding:6px 24px 22px}',
+      '.pub-sec{margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}',
+      '.pub-sec h2{font-family:var(--disp);font-size:17px;margin:0 0 6px;display:flex;align-items:baseline;gap:10px}',
+      '.pub-sec h2 span{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}',
+      '.pub-sec p{margin:5px 0;font-size:12.5px;color:var(--ink2);overflow-wrap:anywhere}',
+      '.pub-meta{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:12px}',
+      '@media (max-width:640px){.pub-head{padding:14px 16px}.pub-notice{margin:12px 16px 0}.pub-body{padding:4px 16px 18px}.pub-head h1{font-size:21px}}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function addNotice() {
+    var chips = document.querySelector('.top .chips');
+    if (!chips || chips.querySelector('.pub-chip')) return;
+    var c = document.createElement('span');
+    c.className = 'chip warn pub-chip';
+    c.textContent = 'public preview · ' + (P.notice || '') + ' · hq96 保留';
+    chips.insertBefore(c, chips.firstChild);
+  }
+
+  function overlayHtml() {
+    var kickers = ['scope', 'licenses', 'boundary', 'status', 'contact'];
+    var h = '<div class="pub-page"><header class="pub-head"><div>' +
+      '<div class="sub">About · License Summary · Public Preview</div>' +
+      '<h1>polar-m · 關於本站與授權摘要</h1><p>' + esc(P.project || '') + '</p></div>' +
+      '<button type="button" id="pubBack">← 返回查詢台</button></header>' +
+      '<div class="pub-notice">' + esc(P.notice || '') + '</div><div class="pub-body">';
+    (P.sections || []).forEach(function (sec, i) {
+      h += '<section class="pub-sec"><h2>' + esc(sec.title) + '<span>' + esc(kickers[i] || '') + '</span></h2>';
+      (sec.lines || []).forEach(function (line) { h += '<p>' + esc(line) + '</p>'; });
+      h += '</section>';
+    });
+    h += '<div class="pub-meta">data as-of ' + esc(P.data_as_of || '') +
+      ' · preview snapshot ' + esc(P.preview_as_of || '') +
+      ' · preview mode (not a formal release) · zero external resources</div>' +
+      '</div></div>';
+    return h;
+  }
+
+  function closeOverlay() {
+    document.body.classList.remove('pub-about-open');
+    document.documentElement.classList.remove('pub-open');
+  }
+  function openOverlay() {
+    injectStyle();
+    var host = document.getElementById('pubAbout');
+    if (!host) {
+      host = document.createElement('section');
+      host.id = 'pubAbout';
+      host.className = 'pub-about';
+      host.setAttribute('aria-label', '關於本站與授權摘要');
+      host.innerHTML = overlayHtml();
+      document.body.appendChild(host);
+      var back = document.getElementById('pubBack');
+      if (back) back.addEventListener('click', closeOverlay);
+    }
+    document.body.classList.add('pub-about-open');
+    document.documentElement.classList.add('pub-open');
+    window.scrollTo(0, 0);
+  }
+
+  function onAboutClick() {
+    if (SINGLE) openOverlay();
+    else location.assign('about.html');
+  }
+
+  function desktopButton() {
+    var b = document.createElement('button');
+    b.className = 'mod about-entry';
+    b.type = 'button';
+    b.setAttribute('data-pub-about', '1');
+    b.innerHTML = '<span class="oc">ABOUT</span><span class="mt">關於本站 · 資料來源與授權摘要</span>' +
+      '<span class="ms">public preview · as-of ' + esc(P.data_as_of || '') + '</span>';
+    b.addEventListener('click', onAboutClick);
+    return b;
+  }
+
+  function ensureButtons() {
+    var rail = document.getElementById('moduleRail');
+    if (rail && !rail.querySelector('[data-pub-about]')) rail.appendChild(desktopButton());
+    var mm = document.getElementById('mobMods');
+    if (mm && !mm.querySelector('[data-pub-about]')) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('data-pub-about', '1');
+      b.textContent = 'ABOUT 關於本站';
+      b.addEventListener('click', onAboutClick);
+      mm.appendChild(b);
+    }
+  }
+
+  function observe() {
+    if (!window.MutationObserver) return;
+    var mo = new MutationObserver(function () { ensureButtons(); addNotice(); });
+    ['moduleRail', 'mobMods'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) mo.observe(el, { childList: true });
+    });
+  }
+
+  injectStyle();
+  addNotice();
+  ensureButtons();
+  observe();
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.body.classList.contains('pub-about-open')) closeOverlay();
+  });
+})();
+
+</script>
+</body>
+</html>
